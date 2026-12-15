@@ -1,10 +1,25 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { CartProvider } from "../lib/store/cart";
 import ShopClient from "../components/shop/ShopClient";
 import CategoryPage, { generateMetadata } from "../app/(storefront)/shop/[category]/page";
-import { PRODUCTS } from "../lib/data/products";
+import { CATEGORIES, PRODUCTS } from "../lib/data/products";
+
+vi.mock("../lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/api")>();
+  const { CATEGORIES: cats, PRODUCTS: prods } = await import("../lib/data/products");
+  return {
+    ...actual,
+    fetchCategories: vi.fn().mockResolvedValue(cats),
+    fetchProducts: vi.fn().mockImplementation(async (params?: { category?: string }) => {
+      const items = params?.category
+        ? prods.filter((p) => p.category === params.category)
+        : prods;
+      return { items, total: items.length, page: 1, pageSize: 100, pages: 1 };
+    }),
+  };
+});
 
 describe("Shop Catalog Page", () => {
   beforeEach(() => {
@@ -44,7 +59,7 @@ describe("Shop Catalog Page", () => {
   it("renders catalog banner, category pills, and product cards", () => {
     render(
       <CartProvider>
-        <ShopClient products={PRODUCTS} />
+        <ShopClient products={PRODUCTS} categories={CATEGORIES} />
       </CartProvider>
     );
 

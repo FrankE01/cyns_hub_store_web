@@ -1,8 +1,18 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import Navbar from "@/components/Navbar";
 import { CartProvider } from "@/lib/store/cart";
+import { CATEGORIES } from "@/lib/data/products";
+import { DEFAULT_STOREFRONT_SECTIONS } from "@/lib/api";
+
+vi.mock("@/lib/store/storefrontConfig", () => ({
+  useStorefrontConfig: () => ({
+    sections: DEFAULT_STOREFRONT_SECTIONS,
+    categories: CATEGORIES,
+    isLoading: false,
+  }),
+}));
 
 describe("Navbar Component & Mobile Drawer", () => {
   it("renders navbar and desktop links", () => {

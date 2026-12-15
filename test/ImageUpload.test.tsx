@@ -3,6 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 
+vi.mock("@/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api")>();
+  return {
+    ...actual,
+    uploadAdminMedia: vi.fn().mockResolvedValue("https://res.cloudinary.com/demo/image/upload/sample.jpg"),
+  };
+});
+
 describe("ImageUploadField Component", () => {
   it("renders with default upload mode and dropzone", () => {
     const onChange = vi.fn();
@@ -40,14 +48,14 @@ describe("ImageUploadField Component", () => {
     const input = screen.getByRole("textbox");
     expect(input).toBeInTheDocument();
 
-    await user.type(input, "https://images.unsplash.com/photo-test");
+    await user.type(input, "https://res.cloudinary.com/demo/photo-test.jpg");
     expect(onChange).toHaveBeenCalled();
 
     // Rerender with new value to verify thumbnail preview in link mode
     rerender(
       <ImageUploadField
         label="Cover Image"
-        value="https://images.unsplash.com/photo-test"
+        value="https://res.cloudinary.com/demo/photo-test.jpg"
         onChange={onChange}
       />
     );
@@ -55,7 +63,7 @@ describe("ImageUploadField Component", () => {
     expect(screen.getByAltText("URL Preview")).toBeInTheDocument();
   });
 
-  it("processes file upload and calls onChange with Data URL", async () => {
+  it("processes file upload via signed media API and calls onChange with CDN URL", async () => {
     const onChange = vi.fn();
     render(
       <ImageUploadField
@@ -73,7 +81,9 @@ describe("ImageUploadField Component", () => {
     fireEvent.change(fileInput, { target: { files: [file] } });
 
     await waitFor(() => {
-      expect(onChange).toHaveBeenCalledWith(expect.stringMatching(/^data:image\/jpeg;base64,/));
+      expect(onChange).toHaveBeenCalledWith(
+        "https://res.cloudinary.com/demo/image/upload/sample.jpg"
+      );
     });
   });
 

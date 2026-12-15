@@ -33,8 +33,15 @@ export default function ProductCard({ product }: ProductCardProps) {
 
     // Default to size S or first available size
     const size = product.availableSizes[0] || "S";
+    const matchedVariant = product.variants.find(
+      (v) =>
+        v.size.toLowerCase() === size.toLowerCase() &&
+        v.color.toLowerCase() === currentColor.name.toLowerCase()
+    );
+
     addItem({
       productId: product.id,
+      variantId: matchedVariant?.id,
       productName: product.name,
       slug: product.slug,
       price: product.price,

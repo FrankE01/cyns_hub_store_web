@@ -29,3 +29,12 @@ export {
   mapProductResponse,
   mapVariantResponse,
 } from "./mappers";
+
+export {
+  createOrder,
+  fetchCheckoutQuote,
+  fetchOrderByReference,
+  initializePaystackPayment,
+  submitManualMoMoPayment,
+  verifyPaystackPayment,
+} from "./checkout";

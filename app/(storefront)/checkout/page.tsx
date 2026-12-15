@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -12,21 +12,73 @@ import {
   Smartphone,
   CheckCircle2,
   Clock,
+  AlertCircle,
+  Loader2,
+  Send,
 } from "lucide-react";
 import { useCart } from "../../../lib/store/cart";
 import { formatPrice } from "../../../lib/utils";
 import { useCMSStore, cmsStore } from "../../../lib/store/useCMSStore";
-import { Order } from "../../../lib/types";
+import {
+  createOrder,
+  fetchCheckoutQuote,
+  getApiErrorMessage,
+  initializePaystackPayment,
+  publicApi,
+  submitManualMoMoPayment,
+  type ApiSchemas,
+} from "../../../lib/api";
+
+const REGION_LABELS: Record<string, string> = {
+  "greater-accra": "Greater Accra",
+  ashanti: "Ashanti Region (Kumasi)",
+  western: "Western Region (Takoradi)",
+  central: "Central Region (Cape Coast)",
+  eastern: "Eastern Region (Koforidua)",
+  other: "Other Regions",
+};
+
+type CheckoutPaymentChoice = "momo_paystack" | "direct_momo" | "cash_on_delivery";
+
+function toNumber(value: string | number | null | undefined): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const parsed = Number.parseFloat(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  return 0;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal: cartSubtotal, clearCart } = useCart();
   const { sections } = useCMSStore();
-  const { policies } = sections;
 
-  // Track checkout initiation funnel event
+  // Store policies (prefer live /api/v1/storefront/config, fallback to cmsStore)
+  const [policies, setPolicies] = useState(sections.policies);
+
   useEffect(() => {
     cmsStore.recordFunnelEvent("checkout");
+    let active = true;
+    void publicApi
+      .GET("/api/v1/storefront/config")
+      .then(({ data, response }) => {
+        if (!active || !response.ok || !data?.policies) return;
+        setPolicies({
+          freeDeliveryThreshold: toNumber(data.policies.free_delivery_threshold),
+          accraDeliveryFee: toNumber(data.policies.accra_delivery_fee),
+          outsideAccraDeliveryFee: toNumber(data.policies.outside_accra_delivery_fee),
+          whatsappNumber: data.policies.whatsapp_number,
+          momoNumber: data.policies.momo_number,
+          momoAccountName: data.policies.momo_account_name,
+        });
+      })
+      .catch(() => {
+        // Keep fallback policies
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Form State
@@ -40,23 +92,79 @@ export default function CheckoutPage() {
     notes: "",
   });
 
-  const [deliveryMethod, setDeliveryMethod] = useState<"accra-express" | "regional">(
-    "accra-express"
-  );
-  const [paymentMethod, setPaymentMethod] = useState<"momo-mtn" | "momo-telecel" | "card" | "cod">(
-    "momo-mtn"
-  );
+  const [paymentMethod, setPaymentMethod] =
+    useState<CheckoutPaymentChoice>("momo_paystack");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Dynamic Delivery costs & free delivery threshold
-  const isFreeDelivery = subtotal >= policies.freeDeliveryThreshold;
-  const deliveryFee = isFreeDelivery
-    ? 0
-    : deliveryMethod === "accra-express"
-    ? policies.accraDeliveryFee
-    : policies.outsideAccraDeliveryFee;
-  const grandTotal = subtotal + deliveryFee;
-  const hasPreOrder = items.some((i) => i.isPreOrder);
+  // Live backend quote
+  const [quote, setQuote] = useState<ApiSchemas["QuoteResponse"] | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+
+  // Direct MoMo second step (after order is created)
+  const [pendingMoMoOrder, setPendingMoMoOrder] =
+    useState<ApiSchemas["OrderResponse"] | null>(null);
+  const [momoTxRef, setMomoTxRef] = useState("");
+  const [momoSenderPhone, setMomoSenderPhone] = useState("");
+  const [momoNotes, setMomoNotes] = useState("");
+  const [submittingMoMo, setSubmittingMoMo] = useState(false);
+
+  const deliveryRegionLabel = REGION_LABELS[formData.region] ?? "Greater Accra";
+
+  const quoteItemsPayload = useMemo(
+    () =>
+      items.map((item) => ({
+        product_id: item.productId,
+        variant_id: item.variantId ?? null,
+        quantity: item.quantity,
+      })),
+    [items]
+  );
+
+  // Fetch authoritative quote whenever cart items or delivery region change
+  useEffect(() => {
+    if (quoteItemsPayload.length === 0) return;
+
+    let active = true;
+
+    void fetchCheckoutQuote({
+      items: quoteItemsPayload,
+      delivery_region: deliveryRegionLabel,
+    })
+      .then((res) => {
+        if (!active) return;
+        setQuote(res);
+      })
+      .catch(() => {
+        if (!active) return;
+        setQuote(null);
+      })
+      .finally(() => {
+        if (active) setQuoteLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [quoteItemsPayload, deliveryRegionLabel]);
+
+  const activeQuote = quoteItemsPayload.length > 0 ? quote : null;
+
+  const isFreeDelivery = activeQuote
+    ? activeQuote.free_delivery_applied
+    : cartSubtotal >= policies.freeDeliveryThreshold;
+
+  const subtotal = activeQuote ? toNumber(activeQuote.subtotal) : cartSubtotal;
+  const deliveryFee = activeQuote
+    ? toNumber(activeQuote.delivery_fee)
+    : isFreeDelivery
+      ? 0
+      : formData.region === "greater-accra"
+        ? policies.accraDeliveryFee
+        : policies.outsideAccraDeliveryFee;
+  const grandTotal = activeQuote ? toNumber(activeQuote.total) : subtotal + deliveryFee;
+  const hasPreOrder = activeQuote ? activeQuote.is_pre_order : items.some((i) => i.isPreOrder);
+  const canCheckout = activeQuote ? activeQuote.can_checkout : true;
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -65,102 +173,217 @@ export default function CheckoutPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setErrorMessage(null);
 
-    // Generate mock order reference
-    const randomNum = Math.floor(10000 + Math.random() * 90000);
-    const orderId = `CYN-GH-${randomNum}`;
-
-    // Construct full Order for Admin CMS Orders management
-    const newOrder: Order = {
-      id: `ord-${Date.now()}`,
-      reference: orderId,
-      createdAt: new Date().toISOString(),
-      customerName: formData.fullName,
-      customerPhone: formData.phone,
-      customerEmail: formData.email || undefined,
-      deliveryRegion:
-        formData.region === "greater-accra"
-          ? "Greater Accra"
-          : formData.region === "ashanti"
-          ? "Ashanti Region (Kumasi)"
-          : formData.region === "western"
-          ? "Western Region (Takoradi)"
-          : formData.region === "central"
-          ? "Central Region (Cape Coast)"
-          : formData.region === "eastern"
-          ? "Eastern Region (Koforidua)"
-          : "Other Regions",
-      deliveryAddress: `${formData.city}${formData.landmark ? `, ${formData.landmark}` : ""}`,
-      digitalAddress: formData.landmark.match(/^[A-Z]{2}-\d{3,4}-\d{3,4}$/i)
-        ? formData.landmark
-        : undefined,
-      deliveryNotes: formData.notes || undefined,
-      deliveryFee,
-      items: items.map((item, idx) => ({
-        id: `item-${Date.now()}-${idx}`,
-        productId: item.productId,
-        productName: item.productName,
-        slug: item.slug,
-        image: item.image,
-        size: item.size,
-        color: item.color,
-        price: item.price,
-        quantity: item.quantity,
-        isPreOrder: item.isPreOrder,
-      })),
-      subtotal,
-      total: grandTotal,
-      paymentMethod:
-        paymentMethod === "cod"
-          ? "cash_on_delivery"
-          : paymentMethod === "card"
-          ? "bank_transfer"
-          : "momo_paystack",
-      paymentStatus: paymentMethod === "cod" ? "pending" : "paid",
-      fulfillmentStatus: hasPreOrder
-        ? "awaiting_stock"
-        : paymentMethod === "cod"
-        ? "awaiting_payment"
-        : "ready_for_dispatch",
-      isPreOrder: hasPreOrder,
-      sourceChannel: "direct",
-    };
-
-    // Persist order to CMS store for Admin Orders tracking
-    cmsStore.addOrder(newOrder);
-
-    // Record completed order funnel event
-    cmsStore.recordFunnelEvent("order", "direct", grandTotal);
-
-    // Store temporary order payload in sessionStorage for success page
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem(
-        "lastOrder",
-        JSON.stringify({
-          orderId,
-          formData,
-          items,
-          subtotal,
-          deliveryFee,
-          grandTotal,
-          paymentMethod,
-          date: new Date().toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          }),
-        })
+    if (!canCheckout) {
+      setErrorMessage(
+        quote?.validation_errors?.join(" ") ||
+          "One or more items in your bag cannot be checked out."
       );
+      return;
     }
 
-    setTimeout(() => {
+    setIsSubmitting(true);
+
+    try {
+      const digitalAddressMatch = formData.landmark.match(/[A-Z]{2}-\d{3,4}-\d{3,4}/i);
+
+      const createdOrder = await createOrder({
+        customer_name: formData.fullName.trim(),
+        customer_phone: formData.phone.trim(),
+        customer_email: formData.email.trim() || null,
+        delivery_region: deliveryRegionLabel,
+        delivery_address: `${formData.city.trim()}${
+          formData.landmark.trim() ? `, ${formData.landmark.trim()}` : ""
+        }`,
+        digital_address: digitalAddressMatch ? digitalAddressMatch[0].toUpperCase() : null,
+        delivery_notes: formData.notes.trim() || null,
+        payment_method: paymentMethod,
+        source_channel: "direct",
+        items: quoteItemsPayload,
+      });
+
+      if (paymentMethod === "momo_paystack") {
+        const callbackUrl = `${window.location.origin}/checkout/callback`;
+        const initRes = await initializePaystackPayment(
+          createdOrder.reference,
+          callbackUrl
+        );
+
+        if (initRes.authorization_url) {
+          window.location.href = initRes.authorization_url;
+          return;
+        }
+
+        // Fallback if gateway returned no redirect URL
+        clearCart();
+        router.push(`/checkout/success?reference=${encodeURIComponent(createdOrder.reference)}`);
+        return;
+      }
+
+      if (paymentMethod === "direct_momo") {
+        setPendingMoMoOrder(createdOrder);
+        setMomoSenderPhone(formData.phone.trim());
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Cash on Delivery
       clearCart();
-      router.push(`/checkout/success?order=${orderId}`);
-    }, 800);
+      router.push(
+        `/checkout/success?reference=${encodeURIComponent(createdOrder.reference)}&method=cash_on_delivery`
+      );
+    } catch (err) {
+      setErrorMessage(
+        getApiErrorMessage(err, "Unable to complete checkout. Please try again.")
+      );
+      setIsSubmitting(false);
+    }
   };
+
+  const handleDirectMoMoSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingMoMoOrder) return;
+
+    setErrorMessage(null);
+    setSubmittingMoMo(true);
+
+    try {
+      await submitManualMoMoPayment({
+        order_reference: pendingMoMoOrder.reference,
+        transaction_reference: momoTxRef.trim(),
+        sender_phone: momoSenderPhone.trim() || null,
+        notes: momoNotes.trim() || null,
+      });
+
+      clearCart();
+      router.push(
+        `/checkout/success?reference=${encodeURIComponent(pendingMoMoOrder.reference)}&method=direct_momo`
+      );
+    } catch (err) {
+      setErrorMessage(
+        getApiErrorMessage(err, "Failed to submit Mobile Money receipt. Please check your transaction ID.")
+      );
+    } finally {
+      setSubmittingMoMo(false);
+    }
+  };
+
+  // Step 2 UI: Direct MoMo Receipt Submission
+  if (pendingMoMoOrder) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:py-16">
+        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-xs space-y-6">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#475438]">
+              Order Created: {pendingMoMoOrder.reference}
+            </span>
+            <h1 className="mt-1 text-2xl font-serif font-medium text-stone-900">
+              Complete Direct Mobile Money Transfer
+            </h1>
+            <p className="mt-2 text-xs text-stone-600 leading-relaxed">
+              Transfer{" "}
+              <strong className="text-stone-900">
+                {formatPrice(toNumber(pendingMoMoOrder.total))}
+              </strong>{" "}
+              to the merchant account below, then submit your MoMo Transaction ID for verification.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#EBE5DC] space-y-2 text-xs">
+            <div className="flex justify-between">
+              <span className="text-stone-500">MoMo Number</span>
+              <span className="font-mono font-bold text-stone-900">{policies.momoNumber}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-stone-500">Account Name</span>
+              <span className="font-semibold text-stone-900">{policies.momoAccountName}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-stone-500">Reference to Use</span>
+              <span className="font-mono font-bold text-[#475438]">
+                {pendingMoMoOrder.reference}
+              </span>
+            </div>
+          </div>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-lg bg-red-50 border border-red-200 flex items-start space-x-2 text-xs text-red-700"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleDirectMoMoSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-stone-700 mb-1">
+                MoMo Transaction ID *
+              </label>
+              <input
+                required
+                minLength={3}
+                type="text"
+                value={momoTxRef}
+                onChange={(e) => setMomoTxRef(e.target.value)}
+                placeholder="e.g. 29481029481"
+                className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-hidden focus:border-stone-900"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-stone-700 mb-1">
+                Sender Phone Number *
+              </label>
+              <input
+                required
+                type="tel"
+                value={momoSenderPhone}
+                onChange={(e) => setMomoSenderPhone(e.target.value)}
+                placeholder="024 123 4567"
+                className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-hidden focus:border-stone-900"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-stone-700 mb-1">
+                Notes (Optional)
+              </label>
+              <input
+                type="text"
+                value={momoNotes}
+                onChange={(e) => setMomoNotes(e.target.value)}
+                placeholder="e.g. Sent from MTN MoMo"
+                className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-hidden focus:border-stone-900"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submittingMoMo}
+              className="w-full h-12 bg-stone-900 hover:bg-black text-white text-xs uppercase tracking-[0.16em] font-semibold rounded-full flex items-center justify-center space-x-2 transition-all disabled:opacity-50"
+            >
+              {submittingMoMo ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Submitting Receipt...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  <span>Submit Payment Receipt</span>
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   if (items.length === 0 && !isSubmitting) {
     return (
@@ -201,6 +424,28 @@ export default function CheckoutPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Checkout Form */}
         <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-8">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-start space-x-3 text-xs text-red-700"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {quote && !quote.can_checkout && quote.validation_errors && quote.validation_errors.length > 0 && (
+            <div
+              role="alert"
+              className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 space-y-1"
+            >
+              <strong className="font-semibold block">Inventory Notice:</strong>
+              {quote.validation_errors.map((msg, idx) => (
+                <p key={idx}>{msg}</p>
+              ))}
+            </div>
+          )}
+
           {/* Notice for Pre-orders */}
           {hasPreOrder && (
             <div className="p-4 rounded-xl bg-[#FAF3EE] border border-[#E8D4C5] flex items-start space-x-3 text-xs text-[#964F27]">
@@ -209,7 +454,7 @@ export default function CheckoutPage() {
                 <strong className="font-semibold block">Pre-Order Fulfillment:</strong>
                 <span>
                   One or more items in this order are pre-orders. Your order will dispatch based on the
-                  stated batch date. We will keep you updated via WhatsApp!
+                  stated batch date. We will keep you updated via SMS &amp; WhatsApp!
                 </span>
               </div>
             </div>
@@ -222,7 +467,7 @@ export default function CheckoutPage() {
                 1
               </span>
               <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-900">
-                Delivery & Contact Information
+                Delivery &amp; Contact Information
               </h2>
             </div>
 
@@ -256,7 +501,7 @@ export default function CheckoutPage() {
                   className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-hidden focus:border-stone-900"
                 />
                 <span className="text-[10px] text-stone-400 mt-1 block">
-                  Delivery riders will call or message this number.
+                  Used for SMS tracking links and rider coordination.
                 </span>
               </div>
 
@@ -322,90 +567,28 @@ export default function CheckoutPage() {
                   className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-hidden focus:border-stone-900"
                 />
               </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-stone-700 mb-1">
+                  Delivery Notes (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  name="notes"
+                  placeholder="e.g. Call at the gate or leave with reception"
+                  value={formData.notes}
+                  onChange={handleInputChange}
+                  className="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-hidden focus:border-stone-900"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Section 2: Shipping Method */}
+          {/* Section 2: Payment Method */}
           <div className="bg-white p-6 sm:p-7 rounded-2xl border border-stone-200 shadow-xs space-y-4">
             <div className="flex items-center space-x-2 border-b border-stone-100 pb-3">
               <span className="w-6 h-6 rounded-full bg-stone-900 text-white text-xs font-bold flex items-center justify-center">
                 2
-              </span>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-900">
-                Delivery Option
-              </h2>
-            </div>
-
-            <div className="space-y-3">
-              <label
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                  deliveryMethod === "accra-express"
-                    ? "border-stone-900 bg-stone-50"
-                    : "border-stone-200 hover:border-stone-300"
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="radio"
-                    name="deliveryMethod"
-                    checked={deliveryMethod === "accra-express"}
-                    onChange={() => setDeliveryMethod("accra-express")}
-                    className="accent-stone-900"
-                  />
-                  <div>
-                    <div className="text-xs font-semibold text-stone-900">
-                      Greater Accra Express Dispatch
-                    </div>
-                    <div className="text-[11px] text-stone-500">
-                      Same-day / Next-day dispatch with live rider coordination
-                    </div>
-                  </div>
-                </div>
-                <span className="text-xs font-bold text-stone-900">
-                  {subtotal >= policies.freeDeliveryThreshold
-                    ? "FREE"
-                    : formatPrice(policies.accraDeliveryFee)}
-                </span>
-              </label>
-
-              <label
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                  deliveryMethod === "regional"
-                    ? "border-stone-900 bg-stone-50"
-                    : "border-stone-200 hover:border-stone-300"
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="radio"
-                    name="deliveryMethod"
-                    checked={deliveryMethod === "regional"}
-                    onChange={() => setDeliveryMethod("regional")}
-                    className="accent-stone-900"
-                  />
-                  <div>
-                    <div className="text-xs font-semibold text-stone-900">
-                      Nationwide Regional Courier (Kumasi, Takoradi, etc.)
-                    </div>
-                    <div className="text-[11px] text-stone-500">
-                      Delivered via trusted regional bus/courier partners (48–72 hours)
-                    </div>
-                  </div>
-                </div>
-                <span className="text-xs font-bold text-stone-900">
-                  {subtotal >= policies.freeDeliveryThreshold
-                    ? "FREE"
-                    : formatPrice(policies.outsideAccraDeliveryFee)}
-                </span>
-              </label>
-            </div>
-          </div>
-
-          {/* Section 3: Payment Method */}
-          <div className="bg-white p-6 sm:p-7 rounded-2xl border border-stone-200 shadow-xs space-y-4">
-            <div className="flex items-center space-x-2 border-b border-stone-100 pb-3">
-              <span className="w-6 h-6 rounded-full bg-stone-900 text-white text-xs font-bold flex items-center justify-center">
-                3
               </span>
               <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-900">
                 Payment Method
@@ -415,7 +598,7 @@ export default function CheckoutPage() {
             <div className="space-y-3">
               <label
                 className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                  paymentMethod === "momo-mtn"
+                  paymentMethod === "momo_paystack"
                     ? "border-stone-900 bg-stone-50"
                     : "border-stone-200 hover:border-stone-300"
                 }`}
@@ -424,17 +607,44 @@ export default function CheckoutPage() {
                   <input
                     type="radio"
                     name="paymentMethod"
-                    checked={paymentMethod === "momo-mtn"}
-                    onChange={() => setPaymentMethod("momo-mtn")}
+                    checked={paymentMethod === "momo_paystack"}
+                    onChange={() => setPaymentMethod("momo_paystack")}
+                    className="accent-stone-900"
+                  />
+                  <CreditCard className="w-4 h-4 text-[#475438]" />
+                  <div>
+                    <span className="text-xs font-semibold text-stone-900 block">
+                      Paystack (MTN MoMo, Telecel Cash &amp; Card)
+                    </span>
+                    <span className="text-[11px] text-stone-500">
+                      Instant, secure checkout with automatic payment confirmation
+                    </span>
+                  </div>
+                </div>
+              </label>
+
+              <label
+                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
+                  paymentMethod === "direct_momo"
+                    ? "border-stone-900 bg-stone-50"
+                    : "border-stone-200 hover:border-stone-300"
+                }`}
+              >
+                <div className="flex items-center space-x-3">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    checked={paymentMethod === "direct_momo"}
+                    onChange={() => setPaymentMethod("direct_momo")}
                     className="accent-stone-900"
                   />
                   <Smartphone className="w-4 h-4 text-amber-500" />
                   <div>
                     <span className="text-xs font-semibold text-stone-900 block">
-                      MTN Mobile Money
+                      Direct Mobile Money Transfer
                     </span>
                     <span className="text-[11px] text-stone-500">
-                      Instant MoMo prompt sent directly to your phone
+                      Send to {policies.momoNumber} ({policies.momoAccountName}) &amp; submit your Transaction ID
                     </span>
                   </div>
                 </div>
@@ -442,7 +652,7 @@ export default function CheckoutPage() {
 
               <label
                 className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                  paymentMethod === "momo-telecel"
+                  paymentMethod === "cash_on_delivery"
                     ? "border-stone-900 bg-stone-50"
                     : "border-stone-200 hover:border-stone-300"
                 }`}
@@ -451,62 +661,8 @@ export default function CheckoutPage() {
                   <input
                     type="radio"
                     name="paymentMethod"
-                    checked={paymentMethod === "momo-telecel"}
-                    onChange={() => setPaymentMethod("momo-telecel")}
-                    className="accent-stone-900"
-                  />
-                  <Smartphone className="w-4 h-4 text-red-500" />
-                  <div>
-                    <span className="text-xs font-semibold text-stone-900 block">
-                      Telecel Cash
-                    </span>
-                    <span className="text-[11px] text-stone-500">
-                      Fast Telecel mobile wallet verification
-                    </span>
-                  </div>
-                </div>
-              </label>
-
-              <label
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                  paymentMethod === "card"
-                    ? "border-stone-900 bg-stone-50"
-                    : "border-stone-200 hover:border-stone-300"
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    checked={paymentMethod === "card"}
-                    onChange={() => setPaymentMethod("card")}
-                    className="accent-stone-900"
-                  />
-                  <CreditCard className="w-4 h-4 text-stone-600" />
-                  <div>
-                    <span className="text-xs font-semibold text-stone-900 block">
-                      Debit / Credit Card
-                    </span>
-                    <span className="text-[11px] text-stone-500">
-                      Visa & Mastercard processed securely via Paystack
-                    </span>
-                  </div>
-                </div>
-              </label>
-
-              <label
-                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                  paymentMethod === "cod"
-                    ? "border-stone-900 bg-stone-50"
-                    : "border-stone-200 hover:border-stone-300"
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    checked={paymentMethod === "cod"}
-                    onChange={() => setPaymentMethod("cod")}
+                    checked={paymentMethod === "cash_on_delivery"}
+                    onChange={() => setPaymentMethod("cash_on_delivery")}
                     className="accent-stone-900"
                   />
                   <Truck className="w-4 h-4 text-stone-600" />
@@ -526,15 +682,24 @@ export default function CheckoutPage() {
           {/* Place Order CTA */}
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !canCheckout}
             className="w-full h-14 bg-stone-900 hover:bg-black text-white text-xs uppercase tracking-[0.16em] font-semibold rounded-full flex items-center justify-center space-x-2 transition-all shadow-md disabled:opacity-50"
           >
             {isSubmitting ? (
-              <span>Processing Order...</span>
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Processing Order...</span>
+              </>
             ) : (
               <>
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Confirm & Place Order ({formatPrice(grandTotal)})</span>
+                <span>
+                  {paymentMethod === "momo_paystack"
+                    ? `Proceed to Paystack (${formatPrice(grandTotal)})`
+                    : paymentMethod === "direct_momo"
+                      ? `Create Order & Submit MoMo (${formatPrice(grandTotal)})`
+                      : `Confirm & Place Order (${formatPrice(grandTotal)})`}
+                </span>
               </>
             )}
           </button>
@@ -542,9 +707,17 @@ export default function CheckoutPage() {
 
         {/* Order Summary Column */}
         <div className="lg:col-span-5 bg-stone-50 p-6 sm:p-7 rounded-2xl border border-stone-200 space-y-6">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-stone-900">
-            Order Summary ({items.length} {items.length === 1 ? "item" : "items"})
-          </h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-stone-900">
+              Order Summary ({items.length} {items.length === 1 ? "item" : "items"})
+            </h3>
+            {quoteLoading && (
+              <span className="text-[11px] text-stone-400 flex items-center space-x-1">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                <span>Updating...</span>
+              </span>
+            )}
+          </div>
 
           {/* Mini Items List */}
           <div className="divide-y divide-stone-200 max-h-80 overflow-y-auto pr-1">
@@ -582,7 +755,7 @@ export default function CheckoutPage() {
               <span className="font-medium text-stone-900">{formatPrice(subtotal)}</span>
             </div>
             <div className="flex justify-between">
-              <span>Delivery Fee</span>
+              <span>Delivery Fee ({deliveryRegionLabel})</span>
               <span className="font-medium text-stone-900">
                 {deliveryFee === 0 ? "FREE" : formatPrice(deliveryFee)}
               </span>
@@ -596,7 +769,7 @@ export default function CheckoutPage() {
           <div className="p-4 rounded-xl bg-white border border-stone-200 text-xs text-stone-600 space-y-2">
             <div className="flex items-center space-x-2 text-[#475438] font-semibold">
               <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>Buyer Protection & Guarantee</span>
+              <span>Buyer Protection &amp; Guarantee</span>
             </div>
             <p className="text-[11px] leading-relaxed text-stone-500">
               Every piece from Cyn&apos;s Hub undergoes quality assurance before dispatch. 7-day hassle-free

@@ -47,8 +47,15 @@ export default function ProductDetailsClient({
   ) || product.availableColors[0] || { name: "Standard", hex: "#1C1917" };
 
   const handleAddToCart = () => {
+    const matchedVariant = product.variants.find(
+      (v) =>
+        v.size.toLowerCase() === selectedSize.toLowerCase() &&
+        v.color.toLowerCase() === activeColorObj.name.toLowerCase()
+    );
+
     addItem({
       productId: product.id,
+      variantId: matchedVariant?.id,
       productName: product.name,
       slug: product.slug,
       price: product.price,

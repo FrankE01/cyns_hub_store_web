@@ -19,8 +19,8 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const { login, isAuthenticated, isLoading } = useAdminAuth();
 
-  const [email, setEmail] = useState("admin@cynshub.com");
-  const [password, setPassword] = useState("admin123456");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -169,18 +169,6 @@ export default function AdminLoginPage() {
               </button>
             </div>
           </form>
-
-          {/* Quick Demo Credentials helper */}
-          <div className="mt-6 pt-5 border-t border-stone-200/80 text-center">
-            <p className="text-[11px] text-stone-500 mb-1">
-              Store Owner Demo Credentials:
-            </p>
-            <div className="inline-flex items-center space-x-2 text-xs font-mono bg-[#FAF8F5] px-2.5 py-1 rounded border border-stone-200 text-stone-700">
-              <span>admin@cynshub.com</span>
-              <span className="text-stone-300">/</span>
-              <span>admin123456</span>
-            </div>
-          </div>
         </div>
 
         {/* Back to Storefront Link */}

@@ -3,12 +3,13 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight, Filter, SlidersHorizontal } from "lucide-react";
-import { Product } from "../../lib/types";
+import { Category, Product } from "../../lib/types";
 import { useCMSStore } from "../../lib/store/useCMSStore";
 import ProductCard from "../ProductCard";
 
 interface ShopClientProps {
   products?: Product[];
+  categories?: Category[];
   initialCategory?: string;
   categoryTitle?: string;
   categoryDescription?: string;
@@ -16,15 +17,17 @@ interface ShopClientProps {
 
 export default function ShopClient({
   products: initialProducts,
+  categories: initialCategories,
   initialCategory = "all",
   categoryTitle,
   categoryDescription,
 }: ShopClientProps) {
-  const { products: storeProducts, categories } = useCMSStore();
+  const { products: storeProducts, categories: storeCategories } = useCMSStore();
+  const categories = initialCategories && initialCategories.length > 0 ? initialCategories : storeCategories;
   const [availability, setAvailability] = useState<"all" | "in-stock" | "pre-order">("all");
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
 
-  // Dynamic category tabs from reactive CMS categories
+  // Dynamic category tabs from API categories
   const categoryTabs = useMemo(() => {
     const tabs = [{ id: "all", label: "All Items", href: "/shop" }];
     categories.forEach((c) => {
@@ -37,7 +40,7 @@ export default function ShopClient({
     return tabs;
   }, [categories]);
 
-  // Dynamic products from store, filtered by category
+  // Dynamic products from API (or fallback store if not passed)
   const activeCategoryMeta = categories.find((c) => c.slug === initialCategory);
   const displayTitle = categoryTitle || (activeCategoryMeta ? activeCategoryMeta.name : "The Complete Collection");
   const displayDescription =
@@ -46,7 +49,7 @@ export default function ShopClient({
     "Effortless, elevated silhouettes designed for sunlit days, relaxed evenings, and modern versatility.";
 
   const dynamicProducts = useMemo(() => {
-    let list = storeProducts.length > 0 ? storeProducts : initialProducts || [];
+    let list = initialProducts !== undefined ? initialProducts : storeProducts;
     if (initialCategory !== "all") {
       if (initialCategory === "new-arrivals") {
         list = list.filter((p) => p.tags.includes("New Arrival") || p.category === "new-arrivals");

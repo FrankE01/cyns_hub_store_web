@@ -1,24 +1,16 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductBySlug, getAllProducts } from "../../../../lib/data/products";
-import { cmsStore } from "../../../../lib/store/cmsStore";
+import { fetchProductBySlug, fetchRelatedProducts } from "../../../../lib/api";
 import ProductDetailsClient from "../../../../components/pdp/ProductDetailsClient";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const products = cmsStore.getAllProducts().length > 0 ? cmsStore.getAllProducts() : getAllProducts();
-  return products.map((p) => ({
-    slug: p.slug,
-  }));
-}
-
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = cmsStore.getProductBySlug(slug) || getProductBySlug(slug);
+  const product = await fetchProductBySlug(slug);
 
   if (!product) {
     return {
@@ -113,13 +105,13 @@ function ProductSkeleton() {
 
 async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = cmsStore.getProductBySlug(slug) || getProductBySlug(slug);
+  const product = await fetchProductBySlug(slug);
 
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = cmsStore.getRelatedProducts(product.id, 4);
+  const relatedProducts = await fetchRelatedProducts(product, 4);
 
   return <ProductDetailsClient product={product} relatedProducts={relatedProducts} />;
 }

@@ -12,13 +12,7 @@ const extraImageHosts = (process.env.IMAGE_REMOTE_HOSTS ?? "")
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      ...extraImageHosts,
-    ],
+    remotePatterns: [...extraImageHosts],
   },
   experimental: {
     agentFeedback: true,

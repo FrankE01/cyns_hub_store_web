@@ -38,3 +38,12 @@ export {
   submitManualMoMoPayment,
   verifyPaystackPayment,
 } from "./checkout";
+
+export {
+  flushAnalyticsQueue,
+  getAnalyticsSessionId,
+  getStoredAttribution,
+  trackEvent,
+  type StoredAttribution,
+  type TrackEventDetails,
+} from "./analytics";

@@ -9,8 +9,8 @@ import {
   Check,
   Clock,
 } from "lucide-react";
-import { useCMSStore, cmsStore } from "../../lib/store/useCMSStore";
-import { fetchProducts } from "../../lib/api";
+import { useCMSStore } from "../../lib/store/useCMSStore";
+import { fetchProducts, trackEvent } from "../../lib/api";
 import type { Product } from "../../lib/types";
 import { CUSTOMER_SENTIMENTS, FEATURED_REVIEWS } from "../../lib/data/products";
 import ProductCard from "../../components/ProductCard";
@@ -23,7 +23,7 @@ export default function StorefrontHomePage() {
   const [loadingProducts, setLoadingProducts] = useState(true);
 
   useEffect(() => {
-    cmsStore.recordFunnelEvent("visit");
+    trackEvent("page_view");
     let active = true;
     void fetchProducts({ page_size: 20 }).then((res) => {
       if (!active) return;

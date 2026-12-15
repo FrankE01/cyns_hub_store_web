@@ -18,14 +18,16 @@ import {
 } from "lucide-react";
 import { useCart } from "../../../lib/store/cart";
 import { formatPrice } from "../../../lib/utils";
-import { useCMSStore, cmsStore } from "../../../lib/store/useCMSStore";
+import { useCMSStore } from "../../../lib/store/useCMSStore";
 import {
   createOrder,
   fetchCheckoutQuote,
   getApiErrorMessage,
+  getStoredAttribution,
   initializePaystackPayment,
   publicApi,
   submitManualMoMoPayment,
+  trackEvent,
   type ApiSchemas,
 } from "../../../lib/api";
 
@@ -58,7 +60,7 @@ export default function CheckoutPage() {
   const [policies, setPolicies] = useState(sections.policies);
 
   useEffect(() => {
-    cmsStore.recordFunnelEvent("checkout");
+    trackEvent("checkout_initiated", undefined, { immediate: true });
     let active = true;
     void publicApi
       .GET("/api/v1/storefront/config")
@@ -189,6 +191,7 @@ export default function CheckoutPage() {
 
     try {
       const digitalAddressMatch = formData.landmark.match(/[A-Z]{2}-\d{3,4}-\d{3,4}/i);
+      const attribution = getStoredAttribution();
 
       const createdOrder = await createOrder({
         customer_name: formData.fullName.trim(),
@@ -201,7 +204,10 @@ export default function CheckoutPage() {
         digital_address: digitalAddressMatch ? digitalAddressMatch[0].toUpperCase() : null,
         delivery_notes: formData.notes.trim() || null,
         payment_method: paymentMethod,
-        source_channel: "direct",
+        source_channel: attribution.source_channel,
+        utm_source: attribution.utm_source ?? null,
+        utm_medium: attribution.utm_medium ?? null,
+        utm_campaign: attribution.utm_campaign ?? null,
         items: quoteItemsPayload,
       });
 

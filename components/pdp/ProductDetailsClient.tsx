@@ -6,7 +6,8 @@ import { Heart, ChevronRight, Check, Share2, MessageCircle } from "lucide-react"
 import { Product, Size } from "../../lib/types";
 import { formatPrice } from "../../lib/utils";
 import { useCart } from "../../lib/store/cart";
-import { useCMSStore, cmsStore } from "../../lib/store/useCMSStore";
+import { useCMSStore } from "../../lib/store/useCMSStore";
+import { trackEvent } from "../../lib/api";
 import PDPGallery from "./PDPGallery";
 import DeliveryCountdown from "./DeliveryCountdown";
 import VariantSelector from "./VariantSelector";
@@ -38,8 +39,11 @@ export default function ProductDetailsClient({
 
   // Track product view funnel analytics
   useEffect(() => {
-    cmsStore.recordFunnelEvent("view");
-  }, [product.id]);
+    trackEvent("product_view", {
+      product_id: product.id,
+      product_slug: product.slug,
+    });
+  }, [product.id, product.slug]);
 
   // Active color hex
   const activeColorObj = product.availableColors.find(
@@ -68,7 +72,10 @@ export default function ProductDetailsClient({
       preOrderDispatchDate: product.preOrderDispatchDate,
     });
 
-    cmsStore.recordFunnelEvent("add_to_cart");
+    trackEvent("add_to_cart", {
+      product_id: product.id,
+      product_slug: product.slug,
+    });
 
     setAddedToast(true);
     openDrawer();

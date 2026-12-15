@@ -14,7 +14,11 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 import { Product, Size, Category } from "../../lib/types";
-import { cmsStore } from "../../lib/store/cmsStore";
+import {
+  adminCreateProduct,
+  adminUpdateProduct,
+  getApiErrorMessage,
+} from "../../lib/api";
 
 interface ProductFormProps {
   initialProduct?: Product;
@@ -175,7 +179,7 @@ export default function ProductForm({
       });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
@@ -202,47 +206,66 @@ export default function ProductForm({
 
     setSaving(true);
 
-    const productPayload: Product = {
-      id: initialProduct?.id || `prod-${Date.now()}`,
+    const matchedCategory = categories.find(
+      (c) => c.slug === category || c.id === category
+    );
+
+    const apiPayload = {
       name: name.trim(),
-      slug: slug.trim(),
-      category,
+      slug: slug.trim() || undefined,
+      category_id: matchedCategory?.id ?? null,
       price: numPrice,
-      originalPrice: originalPrice ? parseFloat(originalPrice) : undefined,
-      description: description.trim() || "Handcrafted modern silhouette for Cyn's Hub.",
-      images,
-      availableSizes: selectedSizes,
-      availableColors: colors,
-      isPreOrder,
-      preOrderCutoffDate: isPreOrder ? preOrderCutoffDate : undefined,
-      preOrderDispatchDate: isPreOrder ? preOrderDispatchDate : undefined,
-      rating: initialProduct?.rating || 4.9,
-      reviewCount: initialProduct?.reviewCount || 1,
+      original_price: originalPrice ? parseFloat(originalPrice) : null,
+      description:
+        description.trim() || "Handcrafted modern silhouette for Cyn's Hub.",
+      availability_status: (isPreOrder ? "preorder" : "available") as
+        | "preorder"
+        | "available",
+      is_featured: false,
+      offers: [],
       tags: isPreOrder ? ["Pre-Order", "New Arrival"] : ["New Arrival"],
+      images: images.map((url, idx) => ({
+        url,
+        alt_text: name.trim(),
+        display_order: idx,
+        is_primary: idx === 0,
+      })),
       variants: selectedSizes.flatMap((size) =>
         colors.map((c, i) => ({
-          id: `var-${size}-${i}-${Date.now()}`,
+          sku: `${(slug.trim() || name.trim()).slice(0, 12).toUpperCase().replace(/[^A-Z0-9]/g, "")}-${size}-${i + 1}`,
           size,
           color: c.name,
-          colorHex: c.hex,
-          inStock: !isPreOrder,
-          stockCount: isPreOrder ? 0 : 10,
+          color_hex: c.hex,
+          stock_quantity: isPreOrder ? 0 : 10,
+          is_active: true,
         }))
       ),
       details: {
-        fit,
-        fabric,
-        care,
+        fit: fit || null,
+        fabric: fabric || null,
+        care: care || null,
       },
+      preorder_campaign:
+        isPreOrder && preOrderCutoffDate && preOrderDispatchDate
+          ? {
+              order_deadline: new Date(preOrderCutoffDate).toISOString(),
+              expected_delivery_date: new Date(preOrderDispatchDate).toISOString(),
+              is_active: true,
+            }
+          : null,
     };
 
-    if (isEdit && initialProduct) {
-      cmsStore.updateProduct(initialProduct.id, productPayload);
-    } else {
-      cmsStore.addProduct(productPayload);
+    try {
+      if (isEdit && initialProduct) {
+        await adminUpdateProduct(initialProduct.id, apiPayload);
+      } else {
+        await adminCreateProduct(apiPayload);
+      }
+      router.push("/admin/products");
+    } catch (err) {
+      setErrorMessage(getApiErrorMessage(err, "Failed to save product."));
+      setSaving(false);
     }
-
-    router.push("/admin/products");
   };
 
   return (

@@ -1,13 +1,41 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import ProductForm from "../../../../../components/admin/ProductForm";
-import { useCMSStore } from "../../../../../lib/store/useCMSStore";
+import { adminGetProduct, adminListCategories } from "../../../../../lib/api";
+import type { Category, Product } from "../../../../../lib/types";
 
 export default function EditProductClient({ id }: { id: string }) {
-  const { products, categories } = useCMSStore();
-  const product = products.find((p) => p.id === id);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([adminGetProduct(id).catch(() => null), adminListCategories().catch(() => [])])
+      .then(([prod, cats]) => {
+        if (!active) return;
+        setProduct(prod);
+        setCategories(cats);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="py-16 text-center text-xs text-stone-400 flex items-center justify-center space-x-2">
+        <Loader2 className="w-4 h-4 animate-spin" />
+        <span>Loading product...</span>
+      </div>
+    );
+  }
 
   if (!product) {
     return (

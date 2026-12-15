@@ -12,12 +12,22 @@ import {
   X,
   Search,
 } from "lucide-react";
-import { useCMSStore, cmsStore } from "../../../lib/store/useCMSStore";
+import {
+  BRAND_FALLBACK_IMAGE,
+  adminCreateCategory,
+  adminDeleteCategory,
+  adminListCategories,
+  adminUpdateCategory,
+  getApiErrorMessage,
+} from "../../../lib/api";
 import { Category } from "../../../lib/types";
 import ImageUploadField from "../../../components/admin/ImageUploadField";
 
 export default function AdminCategoriesPage() {
-  const { categories, products } = useCMSStore();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -28,6 +38,23 @@ export default function AdminCategoriesPage() {
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
 
+  React.useEffect(() => {
+    let active = true;
+    void adminListCategories()
+      .then((data) => {
+        if (active) setCategories(data);
+      })
+      .catch((err) => {
+        if (active) setErrorMessage(getApiErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const filtered = categories.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase()) ||
     c.slug.toLowerCase().includes(search.toLowerCase())
@@ -37,7 +64,8 @@ export default function AdminCategoriesPage() {
     setName("");
     setSlug("");
     setDescription("");
-    setImage("https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800");
+    setImage(BRAND_FALLBACK_IMAGE);
+    setErrorMessage(null);
     setIsCreating(true);
     setIsEditing(null);
   };
@@ -47,6 +75,7 @@ export default function AdminCategoriesPage() {
     setSlug(cat.slug);
     setDescription(cat.description);
     setImage(cat.image);
+    setErrorMessage(null);
     setIsEditing(cat.id);
     setIsCreating(false);
   };
@@ -63,35 +92,58 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const saveCategory = (e: React.FormEvent) => {
+  const saveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !slug.trim()) return;
 
-    if (isCreating) {
-      const newCat: Category = {
-        id: `cat-${Date.now()}`,
-        name: name.trim(),
-        slug: slug.trim(),
-        description: description.trim(),
-        image: image.trim(),
-        itemCount: 0,
-      };
-      cmsStore.addCategory(newCat);
-      setIsCreating(false);
-    } else if (isEditing) {
-      cmsStore.updateCategory(isEditing, {
-        name: name.trim(),
-        slug: slug.trim(),
-        description: description.trim(),
-        image: image.trim(),
-      });
-      setIsEditing(null);
+    setSaving(true);
+    setErrorMessage(null);
+
+    try {
+      if (isCreating) {
+        const created = await adminCreateCategory({
+          name: name.trim(),
+          slug: slug.trim(),
+          description: description.trim() || null,
+          image_url: image.trim() || null,
+          display_order: categories.length,
+          is_active: true,
+        });
+        setCategories((prev) => [...prev, created]);
+        setIsCreating(false);
+      } else if (isEditing) {
+        const updated = await adminUpdateCategory(isEditing, {
+          name: name.trim(),
+          slug: slug.trim(),
+          description: description.trim() || null,
+          image_url: image.trim() || null,
+        });
+        setCategories((prev) =>
+          prev.map((c) => (c.id === isEditing ? updated : c))
+        );
+        setIsEditing(null);
+      }
+    } catch (err) {
+      setErrorMessage(getApiErrorMessage(err, "Failed to save category."));
+    } finally {
+      setSaving(false);
     }
   };
 
-  const deleteCategory = (id: string) => {
-    if (confirm("Are you sure you want to remove this category? Products within it will remain in the catalog.")) {
-      cmsStore.deleteCategory(id);
+  const deleteCategory = async (id: string) => {
+    if (
+      !confirm(
+        "Are you sure you want to remove this category? Products within it will remain in the catalog."
+      )
+    ) {
+      return;
+    }
+    setErrorMessage(null);
+    try {
+      await adminDeleteCategory(id);
+      setCategories((prev) => prev.filter((c) => c.id !== id));
+    } catch (err) {
+      setErrorMessage(getApiErrorMessage(err, "Failed to delete category."));
     }
   };
 
@@ -237,9 +289,7 @@ export default function AdminCategoriesPage() {
 
         <div className="divide-y divide-[#EBE5DC]">
           {filtered.map((cat) => {
-            const actualCount = products.filter(
-              (p) => p.category === cat.slug || p.tags.includes(cat.name)
-            ).length;
+            const actualCount = cat.itemCount;
 
             return (
               <div

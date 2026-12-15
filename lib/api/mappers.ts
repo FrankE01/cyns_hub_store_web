@@ -1,4 +1,4 @@
-import type { Category, Product, ProductVariant, Size } from "../types";
+import type { Category, Order, Product, ProductVariant, Size } from "../types";
 import type { ApiSchemas } from "./client";
 
 const VALID_SIZES: ReadonlySet<string> = new Set<Size>([
@@ -107,5 +107,40 @@ export function mapProductResponse(
       fabric: apiProduct.details?.fabric ?? "",
       care: apiProduct.details?.care ?? "",
     },
+  };
+}
+
+export function mapOrderResponse(apiOrder: ApiSchemas["OrderResponse"]): Order {
+  return {
+    id: apiOrder.id,
+    reference: apiOrder.reference,
+    createdAt: apiOrder.created_at,
+    customerName: apiOrder.customer_name,
+    customerPhone: apiOrder.customer_phone,
+    customerEmail: apiOrder.customer_email ?? undefined,
+    deliveryRegion: apiOrder.delivery_region,
+    deliveryAddress: apiOrder.delivery_address,
+    digitalAddress: apiOrder.digital_address ?? undefined,
+    deliveryNotes: apiOrder.delivery_notes ?? undefined,
+    deliveryFee: toNumber(apiOrder.delivery_fee),
+    subtotal: toNumber(apiOrder.subtotal),
+    total: toNumber(apiOrder.total),
+    paymentMethod: apiOrder.payment_method,
+    paymentStatus: apiOrder.payment_status,
+    fulfillmentStatus: apiOrder.fulfillment_status,
+    isPreOrder: apiOrder.is_pre_order,
+    sourceChannel: apiOrder.source_channel ?? undefined,
+    items: (apiOrder.items ?? []).map((item) => ({
+      id: item.id,
+      productId: item.product_id,
+      productName: item.product_name,
+      slug: item.product_slug,
+      image: item.image_url || BRAND_FALLBACK_IMAGE,
+      size: toSize(item.size),
+      color: item.color,
+      price: toNumber(item.unit_price),
+      quantity: item.quantity,
+      isPreOrder: item.is_pre_order,
+    })),
   };
 }

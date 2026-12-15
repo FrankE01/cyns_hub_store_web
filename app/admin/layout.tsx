@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
+  CreditCard,
   Layers,
   FolderTree,
   Sparkles,
@@ -21,7 +22,7 @@ import {
   AdminRouteGuard,
   useAdminAuth,
 } from "../../lib/store/auth";
-import { useCMSStore } from "../../lib/store/useCMSStore";
+import { adminListOrders } from "../../lib/api";
 import Logo from "../../components/Logo";
 
 const ADMIN_NAV = [
@@ -32,6 +33,7 @@ const ADMIN_NAV = [
     icon: ShoppingBag,
     badge: "orders",
   },
+  { label: "Payments & MoMo", href: "/admin/payments", icon: CreditCard },
   { label: "Products & Stock", href: "/admin/products", icon: Layers },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Storefront CMS", href: "/admin/cms", icon: Sparkles },
@@ -40,23 +42,37 @@ const ADMIN_NAV = [
 
 function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, logout } = useAdminAuth();
-  const { orders } = useCMSStore();
+  const { user, logout, isAuthenticated } = useAdminAuth();
+  const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  React.useEffect(() => {
+    if (!isAuthenticated || pathname === "/admin/login") return;
+    let active = true;
+    void adminListOrders({ page_size: 100 })
+      .then((res) => {
+        if (!active) return;
+        const count = res.items.filter(
+          (o) =>
+            o.fulfillmentStatus === "awaiting_payment" ||
+            o.fulfillmentStatus === "processing" ||
+            o.fulfillmentStatus === "awaiting_stock" ||
+            o.fulfillmentStatus === "ready_for_dispatch"
+        ).length;
+        setPendingOrdersCount(count);
+      })
+      .catch(() => {
+        // Ignore badge count errors
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, pathname]);
 
   // If on login page, render full-bleed without sidebar
   if (pathname === "/admin/login") {
     return <>{children}</>;
   }
-
-  // Count orders pending action (awaiting payment, processing, or awaiting stock)
-  const pendingOrdersCount = orders.filter(
-    (o) =>
-      o.fulfillmentStatus === "awaiting_payment" ||
-      o.fulfillmentStatus === "processing" ||
-      o.fulfillmentStatus === "awaiting_stock" ||
-      o.fulfillmentStatus === "ready_for_dispatch",
-  ).length;
 
   return (
     <div className="min-h-screen bg-[#F7F5F0] text-stone-900 flex flex-col lg:flex-row selection:bg-[#475438]/20 selection:text-[#475438]">

@@ -2,11 +2,64 @@
 
 import React from "react";
 import { Lightbulb } from "lucide-react";
-import { useCMSStore } from "../../../lib/store/useCMSStore";
+import {
+  adminGetAnalyticsAcquisition,
+  adminGetAnalyticsFunnel,
+  adminListOrders,
+} from "../../../lib/api";
+import type { FunnelAnalytics, Order } from "../../../lib/types";
 import { formatPrice } from "../../../lib/utils";
 
+const EMPTY_ANALYTICS: FunnelAnalytics = {
+  storeVisits: 0,
+  productViews: 0,
+  addToCarts: 0,
+  checkoutInitiations: 0,
+  completedOrders: 0,
+  channelBreakdown: [],
+};
+
 export default function AdminAnalyticsPage() {
-  const { analytics, orders } = useCMSStore();
+  const [orders, setOrders] = React.useState<Order[]>([]);
+  const [analytics, setAnalytics] = React.useState<FunnelAnalytics>(EMPTY_ANALYTICS);
+
+  React.useEffect(() => {
+    let active = true;
+    void Promise.all([
+      adminListOrders({ page_size: 100 }).catch(() => ({ items: [] as Order[] })),
+      adminGetAnalyticsFunnel().catch(() => null),
+      adminGetAnalyticsAcquisition().catch(() => null),
+    ]).then(([ordersRes, funnel, acquisition]) => {
+      if (!active) return;
+      setOrders(ordersRes.items);
+      const stepCount = (name: string) =>
+        funnel?.steps.find((s) => s.step === name)?.count ?? 0;
+      setAnalytics({
+        storeVisits: stepCount("page_view") || stepCount("storefront_visits"),
+        productViews: stepCount("product_view") || stepCount("product_views"),
+        addToCarts: stepCount("add_to_cart") || stepCount("add_to_carts"),
+        checkoutInitiations:
+          stepCount("checkout_initiated") || stepCount("checkout_initiations"),
+        completedOrders:
+          stepCount("order_completed") || stepCount("completed_orders"),
+        channelBreakdown: (acquisition?.channels ?? []).map((ch) => ({
+          channel:
+            ch.channel === "instagram" ||
+            ch.channel === "tiktok" ||
+            ch.channel === "whatsapp"
+              ? ch.channel
+              : "direct",
+          label: ch.channel.charAt(0).toUpperCase() + ch.channel.slice(1),
+          visits: ch.visits,
+          orders: ch.orders_count,
+          revenue: Number(ch.revenue) || 0,
+        })),
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const {
     storeVisits,

@@ -12,14 +12,38 @@ import {
   Clock,
   CheckCircle2,
 } from "lucide-react";
-import { useCMSStore, cmsStore } from "../../../lib/store/useCMSStore";
+import {
+  adminDeleteProduct,
+  adminListCategories,
+  adminListProducts,
+  getApiErrorMessage,
+} from "../../../lib/api";
+import type { Category, Product } from "../../../lib/types";
 import { formatPrice } from "../../../lib/utils";
 
 export default function AdminProductsPage() {
-  const { products, categories } = useCMSStore();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [filterType, setFilterType] = useState<"all" | "in-stock" | "pre-order">("all");
+
+  React.useEffect(() => {
+    let active = true;
+    void Promise.all([adminListProducts({ page_size: 100 }), adminListCategories()])
+      .then(([prodRes, cats]) => {
+        if (!active) return;
+        setProducts(prodRes.items);
+        setCategories(cats);
+      })
+      .catch((err) => {
+        if (active) setErrorMessage(getApiErrorMessage(err));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filtered = products.filter((p) => {
     const matchesSearch =
@@ -34,9 +58,16 @@ export default function AdminProductsPage() {
     return matchesSearch && matchesCategory && matchesType;
   });
 
-  const handleDelete = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to remove "${name}" from the catalog?`)) {
-      cmsStore.deleteProduct(id);
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Are you sure you want to remove "${name}" from the catalog?`)) {
+      return;
+    }
+    setErrorMessage(null);
+    try {
+      await adminDeleteProduct(id);
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+    } catch (err) {
+      setErrorMessage(getApiErrorMessage(err, "Failed to delete product."));
     }
   };
 

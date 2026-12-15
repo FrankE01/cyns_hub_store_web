@@ -11,7 +11,11 @@ import {
   X,
   Phone,
 } from "lucide-react";
-import { useCMSStore, cmsStore } from "../../../lib/store/useCMSStore";
+import {
+  adminListOrders,
+  adminUpdateOrderStatus,
+  getApiErrorMessage,
+} from "../../../lib/api";
 import { Order, FulfillmentStatus, PaymentStatus } from "../../../lib/types";
 import { formatPrice } from "../../../lib/utils";
 
@@ -26,10 +30,25 @@ const STATUS_TABS = [
 ];
 
 export default function AdminOrdersPage() {
-  const { orders } = useCMSStore();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    void adminListOrders({ page_size: 100 })
+      .then((res) => {
+        if (active) setOrders(res.items);
+      })
+      .catch((err) => {
+        if (active) setErrorMessage(getApiErrorMessage(err));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredOrders = orders.filter((order) => {
     // Filter by tab
@@ -48,17 +67,34 @@ export default function AdminOrdersPage() {
     );
   });
 
-  const handleUpdateFulfillment = (orderId: string, status: FulfillmentStatus) => {
-    cmsStore.updateOrderStatus(orderId, status);
-    if (selectedOrder && selectedOrder.id === orderId) {
-      setSelectedOrder({ ...selectedOrder, fulfillmentStatus: status });
+  const handleUpdateFulfillment = async (orderId: string, status: FulfillmentStatus) => {
+    setErrorMessage(null);
+    try {
+      const updated = await adminUpdateOrderStatus(orderId, { status });
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+      if (selectedOrder && selectedOrder.id === orderId) {
+        setSelectedOrder(updated);
+      }
+    } catch (err) {
+      setErrorMessage(getApiErrorMessage(err, "Failed to update fulfillment status."));
     }
   };
 
-  const handleUpdatePayment = (orderId: string, status: PaymentStatus) => {
-    cmsStore.updateOrderPayment(orderId, status);
-    if (selectedOrder && selectedOrder.id === orderId) {
-      setSelectedOrder({ ...selectedOrder, paymentStatus: status });
+  const handleUpdatePayment = async (orderId: string, paymentStatus: PaymentStatus) => {
+    const current = orders.find((o) => o.id === orderId);
+    if (!current) return;
+    setErrorMessage(null);
+    try {
+      const updated = await adminUpdateOrderStatus(orderId, {
+        status: current.fulfillmentStatus,
+        payment_status: paymentStatus,
+      });
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+      if (selectedOrder && selectedOrder.id === orderId) {
+        setSelectedOrder(updated);
+      }
+    } catch (err) {
+      setErrorMessage(getApiErrorMessage(err, "Failed to update payment status."));
     }
   };
 

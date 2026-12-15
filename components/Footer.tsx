@@ -135,7 +135,7 @@ export default function Footer() {
               style={{ position: "relative" }}
             >
               <Image
-                src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=600"
+                src="/brand-fallback.svg"
                 alt="Curated Collection"
                 fill
                 className="object-cover pointer-events-none"

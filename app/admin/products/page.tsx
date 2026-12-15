@@ -180,7 +180,7 @@ export default function AdminProductsPage() {
                     <div className="flex items-center space-x-3.5">
                       <div className="relative w-12 h-16 bg-stone-100 rounded-md overflow-hidden border border-stone-200 shrink-0">
                         <Image
-                          src={product.images[0] || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800"}
+                          src={product.images[0] || "/brand-fallback.svg"}
                           alt={product.name}
                           fill
                           className="object-cover"

@@ -76,3 +76,5 @@ export {
   fetchStorefrontConfig,
   mapStorefrontConfig,
 } from "./cms";
+
+export { requestUploadSignature, uploadAdminMedia } from "./media";

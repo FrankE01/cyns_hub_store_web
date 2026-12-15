@@ -242,7 +242,7 @@ export default function AdminCategoriesPage() {
             label="Department Cover Image"
             value={image}
             onChange={setImage}
-            placeholder="https://images.unsplash..."
+            placeholder="https://res.cloudinary.com/..."
             helperText="Upload a photo from your device or paste an image link."
           />
 

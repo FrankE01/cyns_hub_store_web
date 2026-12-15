@@ -74,7 +74,7 @@ export default function ProductForm({
   // Images
   const [images, setImages] = useState<string[]>(
     initialProduct?.images || [
-      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1200",
+      "/brand-fallback.svg",
     ]
   );
   const [newImageUrl, setNewImageUrl] = useState("");
@@ -769,7 +769,7 @@ export default function ProductForm({
                     setImageError(null);
                     setNewImageUrl(e.target.value);
                   }}
-                  placeholder="https://images.unsplash..."
+                  placeholder="https://res.cloudinary.com/..."
                   className="flex-1 px-3 py-2 border border-stone-300 rounded-lg text-xs text-stone-900 bg-stone-50/50 focus:outline-hidden focus:ring-2 focus:ring-[#475438]"
                 />
                 <button

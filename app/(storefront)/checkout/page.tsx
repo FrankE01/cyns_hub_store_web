@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../../../lib/store/cart";
 import { formatPrice } from "../../../lib/utils";
-import { useCMSStore } from "../../../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../../../lib/store/storefrontConfig";
 import {
   createOrder,
   fetchCheckoutQuote,
@@ -54,7 +54,7 @@ function toNumber(value: string | number | null | undefined): number {
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal: cartSubtotal, clearCart } = useCart();
-  const { sections } = useCMSStore();
+  const { sections } = useStorefrontConfig();
 
   // Store policies (prefer live /api/v1/storefront/config, fallback to cmsStore)
   const [policies, setPolicies] = useState(sections.policies);

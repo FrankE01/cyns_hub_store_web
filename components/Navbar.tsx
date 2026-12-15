@@ -5,12 +5,12 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, Search, User, ShoppingBag, X } from "lucide-react";
 import { useCart } from "../lib/store/cart";
-import { useCMSStore } from "../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../lib/store/storefrontConfig";
 import Logo from "./Logo";
 
 export default function Navbar() {
   const { totalCount, openDrawer } = useCart();
-  const { categories } = useCMSStore();
+  const { categories } = useStorefrontConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [

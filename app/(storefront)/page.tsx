@@ -9,7 +9,7 @@ import {
   Check,
   Clock,
 } from "lucide-react";
-import { useCMSStore } from "../../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../../lib/store/storefrontConfig";
 import { fetchProducts, trackEvent } from "../../lib/api";
 import type { Product } from "../../lib/types";
 import { CUSTOMER_SENTIMENTS, FEATURED_REVIEWS } from "../../lib/data/products";
@@ -17,7 +17,7 @@ import ProductCard from "../../components/ProductCard";
 import Logo from "../../components/Logo";
 
 export default function StorefrontHomePage() {
-  const { sections } = useCMSStore();
+  const { sections } = useStorefrontConfig();
   const { hero, curatedCollections } = sections;
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);

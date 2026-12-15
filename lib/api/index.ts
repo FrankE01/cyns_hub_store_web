@@ -69,3 +69,10 @@ export {
   adminUpdateProduct,
   adminVerifyPayment,
 } from "./admin";
+
+export {
+  DEFAULT_STOREFRONT_SECTIONS,
+  adminUpdateStorefrontConfig,
+  fetchStorefrontConfig,
+  mapStorefrontConfig,
+} from "./cms";

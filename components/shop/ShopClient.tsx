@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight, Filter, SlidersHorizontal } from "lucide-react";
 import { Category, Product } from "../../lib/types";
-import { useCMSStore } from "../../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../../lib/store/storefrontConfig";
 import ProductCard from "../ProductCard";
 
 interface ShopClientProps {
@@ -22,7 +22,7 @@ export default function ShopClient({
   categoryTitle,
   categoryDescription,
 }: ShopClientProps) {
-  const { products: storeProducts, categories: storeCategories } = useCMSStore();
+  const { categories: storeCategories } = useStorefrontConfig();
   const categories = initialCategories && initialCategories.length > 0 ? initialCategories : storeCategories;
   const [availability, setAvailability] = useState<"all" | "in-stock" | "pre-order">("all");
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
@@ -49,7 +49,7 @@ export default function ShopClient({
     "Effortless, elevated silhouettes designed for sunlit days, relaxed evenings, and modern versatility.";
 
   const dynamicProducts = useMemo(() => {
-    let list = initialProducts !== undefined ? initialProducts : storeProducts;
+    let list = initialProducts ?? [];
     if (initialCategory !== "all") {
       if (initialCategory === "new-arrivals") {
         list = list.filter((p) => p.tags.includes("New Arrival") || p.category === "new-arrivals");
@@ -58,7 +58,7 @@ export default function ShopClient({
       }
     }
     return list;
-  }, [storeProducts, initialProducts, initialCategory]);
+  }, [initialProducts, initialCategory]);
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {

@@ -10,27 +10,65 @@ import {
   Eye,
   DollarSign,
 } from "lucide-react";
-import { useCMSStore, cmsStore } from "../../../lib/store/useCMSStore";
+import {
+  DEFAULT_STOREFRONT_SECTIONS,
+  adminUpdateStorefrontConfig,
+  fetchStorefrontConfig,
+  getApiErrorMessage,
+} from "../../../lib/api";
 import ImageUploadField from "../../../components/admin/ImageUploadField";
 
 export default function StorefrontCMSPage() {
-  const { sections } = useCMSStore();
-
-  const [announcement, setAnnouncement] = useState(sections.announcement);
-  const [hero, setHero] = useState(sections.hero);
-  const [curated, setCurated] = useState(sections.curatedCollections);
-  const [policies, setPolicies] = useState(sections.policies);
+  const [announcement, setAnnouncement] = useState(
+    DEFAULT_STOREFRONT_SECTIONS.announcement
+  );
+  const [hero, setHero] = useState(DEFAULT_STOREFRONT_SECTIONS.hero);
+  const [curated, setCurated] = useState(
+    DEFAULT_STOREFRONT_SECTIONS.curatedCollections
+  );
+  const [policies, setPolicies] = useState(DEFAULT_STOREFRONT_SECTIONS.policies);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSaveAll = (e: React.FormEvent) => {
+  React.useEffect(() => {
+    let active = true;
+    void fetchStorefrontConfig().then((cfg) => {
+      if (!active) return;
+      setAnnouncement(cfg.announcement);
+      setHero(cfg.hero);
+      setCurated(cfg.curatedCollections);
+      setPolicies(cfg.policies);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSaveAll = async (e: React.FormEvent) => {
     e.preventDefault();
-    cmsStore.updateAnnouncement(announcement);
-    cmsStore.updateHero(hero);
-    cmsStore.updateCuratedCollections(curated);
-    cmsStore.updatePolicies(policies);
-
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+    setSaving(true);
+    setErrorMessage(null);
+    try {
+      const updated = await adminUpdateStorefrontConfig({
+        announcement,
+        hero,
+        curatedCollections: curated,
+        policies,
+      });
+      setAnnouncement(updated.announcement);
+      setHero(updated.hero);
+      setCurated(updated.curatedCollections);
+      setPolicies(updated.policies);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err) {
+      setErrorMessage(
+        getApiErrorMessage(err, "Failed to publish storefront changes.")
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCuratedChange = (
@@ -71,7 +109,8 @@ export default function StorefrontCMSPage() {
 
           <button
             type="submit"
-            className="h-10 px-5 rounded-lg bg-[#475438] hover:bg-[#3A452E] text-white text-xs font-semibold uppercase tracking-[0.16em] flex items-center space-x-2 transition-all shadow-sm active:scale-[0.99]"
+            disabled={saving}
+            className="h-10 px-5 rounded-lg bg-[#475438] hover:bg-[#3A452E] text-white text-xs font-semibold uppercase tracking-[0.16em] flex items-center space-x-2 transition-all shadow-sm active:scale-[0.99] disabled:opacity-50"
           >
             {saveSuccess ? (
               <>
@@ -87,6 +126,15 @@ export default function StorefrontCMSPage() {
           </button>
         </div>
       </div>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       {saveSuccess && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center space-x-3 text-xs text-emerald-800 animate-in fade-in">

@@ -6,7 +6,7 @@ import { Heart, ChevronRight, Check, Share2, MessageCircle } from "lucide-react"
 import { Product, Size } from "../../lib/types";
 import { formatPrice } from "../../lib/utils";
 import { useCart } from "../../lib/store/cart";
-import { useCMSStore } from "../../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../../lib/store/storefrontConfig";
 import { trackEvent } from "../../lib/api";
 import PDPGallery from "./PDPGallery";
 import DeliveryCountdown from "./DeliveryCountdown";
@@ -25,7 +25,7 @@ export default function ProductDetailsClient({
   relatedProducts,
 }: ProductDetailsClientProps) {
   const { addItem, openDrawer } = useCart();
-  const { sections } = useCMSStore();
+  const { sections } = useStorefrontConfig();
 
   const [selectedSize, setSelectedSize] = useState<Size>(
     product.availableSizes[0] || "S"

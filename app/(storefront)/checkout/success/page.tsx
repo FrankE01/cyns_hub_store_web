@@ -12,7 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { formatPrice } from "../../../../lib/utils";
-import { useCMSStore } from "../../../../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../../../../lib/store/storefrontConfig";
 import { fetchOrderByReference, type ApiSchemas } from "../../../../lib/api";
 
 function toNumber(value: string | number | null | undefined): number {
@@ -30,7 +30,7 @@ function SuccessContent() {
     searchParams.get("reference") || searchParams.get("order") || "";
   const methodParam = searchParams.get("method") || "";
 
-  const { sections } = useCMSStore();
+  const { sections } = useStorefrontConfig();
   const whatsappNumber = (
     sections.policies.whatsappNumber || "233240000000"
   ).replace(/[^0-9]/g, "");

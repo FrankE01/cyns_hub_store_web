@@ -3,11 +3,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
-import { useCMSStore } from "../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../lib/store/storefrontConfig";
 
 export default function AnnouncementBar() {
   const [isVisible, setIsVisible] = useState(true);
-  const { sections } = useCMSStore();
+  const { sections } = useStorefrontConfig();
   const announcement = sections.announcement;
 
   if (!isVisible || !announcement.enabled) return null;

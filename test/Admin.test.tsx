@@ -1,9 +1,9 @@
 import { render, screen, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import AdminLoginPage from "@/app/admin/login/page";
-import AdminDashboardPage from "@/app/admin/page";
-import EditProductPage from "@/app/admin/products/[id]/edit/page";
+import AdminLoginPage from "@/app/internal/login/LoginClient";
+import AdminDashboardPage from "@/app/internal/DashboardClient";
+import EditProductPage from "@/app/internal/products/[id]/edit/page";
 import { AdminAuthProvider, AdminRouteGuard, useAdminAuth } from "@/lib/store/auth";
 import { cmsStore } from "@/lib/store/cmsStore";
 import { CATEGORIES, PRODUCTS } from "@/lib/data/products";
@@ -78,7 +78,7 @@ vi.mock("next/navigation", () => ({
     prefetch: vi.fn(),
     back: vi.fn(),
   }),
-  usePathname: () => "/admin",
+  usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
 }));
 

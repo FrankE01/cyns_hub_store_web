@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import StorefrontLink from "../../../components/admin/StorefrontLink";
 import {
   Sparkles,
   Save,
@@ -98,14 +98,14 @@ export default function StorefrontCMSPage() {
         </div>
 
         <div className="flex items-center space-x-3">
-          <Link
+          <StorefrontLink
             href="/"
             target="_blank"
             className="h-10 px-4 rounded-lg border border-stone-300 hover:border-stone-900 bg-white text-xs font-semibold uppercase tracking-[0.14em] text-stone-800 flex items-center space-x-1.5 transition-colors shadow-2xs"
           >
             <Eye className="w-4 h-4 text-stone-500" />
             <span>Preview Store</span>
-          </Link>
+          </StorefrontLink>
 
           <button
             type="submit"

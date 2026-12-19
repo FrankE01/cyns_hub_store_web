@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import AdminLink from "../../components/admin/AdminLink";
 import {
   TrendingUp,
   ShoppingBag,
@@ -129,20 +129,20 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="flex items-center space-x-3">
-          <Link
-            href="/admin/cms"
+          <AdminLink
+            href="/cms"
             className="h-10 px-4 rounded-lg border border-stone-300 hover:border-stone-900 bg-white text-xs font-semibold uppercase tracking-[0.14em] text-stone-800 flex items-center space-x-2 transition-colors shadow-2xs"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#475438]" />
             <span>Storefront CMS</span>
-          </Link>
-          <Link
-            href="/admin/products/new"
+          </AdminLink>
+          <AdminLink
+            href="/products/new"
             className="h-10 px-4 rounded-lg bg-stone-900 hover:bg-black text-white text-xs font-semibold uppercase tracking-[0.14em] flex items-center space-x-1.5 transition-colors shadow-2xs"
           >
             <Plus className="w-4 h-4" />
             <span>Add Silhouette</span>
-          </Link>
+          </AdminLink>
         </div>
       </div>
 
@@ -364,12 +364,12 @@ export default function AdminDashboardPage() {
 
           <div className="pt-4 border-t border-stone-100 mt-4 flex items-center justify-between text-xs text-stone-500">
             <span>Next batch production cutoff: Nov 15</span>
-            <Link
-              href="/admin/orders?filter=preorder"
+            <AdminLink
+              href="/orders?filter=preorder"
               className="text-[#475438] font-semibold hover:underline"
             >
               View Pre-Order Queue →
-            </Link>
+            </AdminLink>
           </div>
         </div>
 
@@ -429,13 +429,13 @@ export default function AdminDashboardPage() {
               Review new checkouts, verify MoMo payments, and message clients on WhatsApp.
             </p>
           </div>
-          <Link
-            href="/admin/orders"
+          <AdminLink
+            href="/orders"
             className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-800 hover:text-[#475438] flex items-center space-x-1"
           >
             <span>All Orders ({orders.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          </AdminLink>
         </div>
 
         <div className="overflow-x-auto">

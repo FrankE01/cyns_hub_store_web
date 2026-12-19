@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, Suspense } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -22,32 +21,36 @@ import {
   AdminRouteGuard,
   useAdminAuth,
 } from "../../lib/store/auth";
+import { isAdminLoginPath, publicAdminPath } from "../../lib/adminPaths";
 import { adminListOrders } from "../../lib/api";
 import Logo from "../../components/Logo";
+import AdminLink from "../../components/admin/AdminLink";
+import StorefrontLink from "../../components/admin/StorefrontLink";
 
 const ADMIN_NAV = [
-  { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Dashboard", href: "/", icon: LayoutDashboard },
   {
     label: "Orders & Dispatch",
-    href: "/admin/orders",
+    href: "/orders",
     icon: ShoppingBag,
     badge: "orders",
   },
-  { label: "Payments & MoMo", href: "/admin/payments", icon: CreditCard },
-  { label: "Products & Stock", href: "/admin/products", icon: Layers },
-  { label: "Categories", href: "/admin/categories", icon: FolderTree },
-  { label: "Storefront CMS", href: "/admin/cms", icon: Sparkles },
-  { label: "Growth Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { label: "Payments & MoMo", href: "/payments", icon: CreditCard },
+  { label: "Products & Stock", href: "/products", icon: Layers },
+  { label: "Categories", href: "/categories", icon: FolderTree },
+  { label: "Storefront CMS", href: "/cms", icon: Sparkles },
+  { label: "Growth Analytics", href: "/analytics", icon: BarChart3 },
 ];
 
 function AdminShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = publicAdminPath(usePathname());
   const { user, logout, isAuthenticated } = useAdminAuth();
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const dashboardHref = "/";
 
   React.useEffect(() => {
-    if (!isAuthenticated || pathname === "/admin/login") return;
+    if (!isAuthenticated || isAdminLoginPath(pathname)) return;
     let active = true;
     void adminListOrders({ page_size: 100 })
       .then((res) => {
@@ -70,7 +73,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
   }, [isAuthenticated, pathname]);
 
   // If on login page, render full-bleed without sidebar
-  if (pathname === "/admin/login") {
+  if (isAdminLoginPath(pathname)) {
     return <>{children}</>;
   }
 
@@ -93,7 +96,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
         {/* Brand Header */}
         <div className="min-h-20 h-auto py-4 px-6 flex items-center justify-between border-b border-[#EBE5DC] shrink-0">
           <div className="flex flex-col">
-            <Logo variant="admin" href="/admin" />
+            <Logo variant="admin" href={dashboardHref} />
             <span className="text-[10px] uppercase font-semibold tracking-[0.2em] text-[#475438] mt-1">
               Control Center
             </span>
@@ -110,23 +113,26 @@ function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* Quick Action Button */}
         <div className="p-4 border-b border-[#EBE5DC] shrink-0">
-          <Link
-            href="/admin/products/new"
+          <AdminLink
+            href="/products/new"
             onClick={() => setMobileSidebarOpen(false)}
             className="w-full h-10 bg-stone-900 hover:bg-black text-white text-xs font-semibold uppercase tracking-[0.14em] rounded-lg flex items-center justify-center space-x-1.5 transition-colors shadow-2xs"
           >
             <Plus className="w-4 h-4" />
             <span>New Silhouette</span>
-          </Link>
+          </AdminLink>
         </div>
 
         {/* Navigation Links */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
-              <Link
+              <AdminLink
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileSidebarOpen(false)}
@@ -148,14 +154,14 @@ function AdminShell({ children }: { children: React.ReactNode }) {
                     {pendingOrdersCount}
                   </span>
                 )}
-              </Link>
+              </AdminLink>
             );
           })}
         </nav>
 
         {/* Storefront Link & User Profile */}
         <div className="p-4 border-t border-[#EBE5DC] space-y-3 bg-[#FAF8F5]/50 shrink-0">
-          <Link
+          <StorefrontLink
             href="/"
             target="_blank"
             className="flex items-center justify-between text-xs text-stone-600 hover:text-stone-900 py-1 transition-colors group"
@@ -165,7 +171,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
               <span>Live Storefront</span>
             </span>
             <ExternalLink className="w-3.5 h-3.5 text-stone-400 group-hover:text-stone-700" />
-          </Link>
+          </StorefrontLink>
 
           <div className="pt-3 border-t border-stone-200/80 flex items-center justify-between">
             <div className="flex items-center space-x-2.5 overflow-hidden">
@@ -206,15 +212,15 @@ function AdminShell({ children }: { children: React.ReactNode }) {
           >
             <Menu className="w-6 h-6" strokeWidth={1.5} />
           </button>
-          <Logo variant="admin" href="/admin" />
-          <Link
+          <Logo variant="admin" href={dashboardHref} />
+          <StorefrontLink
             href="/"
             target="_blank"
             className="p-2 text-stone-600 hover:text-stone-950"
             title="View Store"
           >
             <ExternalLink className="w-5 h-5" strokeWidth={1.5} />
-          </Link>
+          </StorefrontLink>
         </header>
 
         {/* Workspace Body */}
@@ -237,7 +243,7 @@ function AdminLoadingShell() {
   );
 }
 
-export default function AdminLayout({
+export default function AdminChrome({
   children,
 }: Readonly<{
   children: React.ReactNode;

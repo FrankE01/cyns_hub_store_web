@@ -10,6 +10,7 @@ import React, {
   Suspense,
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { isAdminLoginPath } from "../adminPaths";
 import { AdminUser } from "../types";
 import {
   adminApi,
@@ -69,15 +70,14 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     let active = true;
 
     async function hydrateSession() {
-      const storedAccess = getAccessToken();
-      const storedRefresh = getRefreshToken();
-
-      if (!storedAccess && !storedRefresh) {
-        if (active) setIsLoading(false);
-        return;
-      }
-
       try {
+        const storedAccess = getAccessToken();
+        const storedRefresh = getRefreshToken();
+
+        if (!storedAccess && !storedRefresh) {
+          return;
+        }
+
         const { data, response } = await adminApi.GET("/api/v1/auth/me");
         if (!active) return;
 
@@ -221,8 +221,8 @@ function AdminRouteGuardInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated && pathname !== "/admin/login") {
-      router.replace("/admin/login");
+    if (!isLoading && !isAuthenticated && !isAdminLoginPath(pathname)) {
+      router.replace("/login");
     }
   }, [isLoading, isAuthenticated, pathname, router]);
 
@@ -237,7 +237,7 @@ function AdminRouteGuardInner({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isAuthenticated && pathname !== "/admin/login") {
+  if (!isAuthenticated && !isAdminLoginPath(pathname)) {
     return null;
   }
 

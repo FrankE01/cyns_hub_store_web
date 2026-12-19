@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import AdminLink from "../../../components/admin/AdminLink";
 import {
   Plus,
   Trash2,
@@ -327,14 +327,14 @@ export default function AdminCategoriesPage() {
                 </div>
 
                 <div className="flex items-center space-x-2 self-end sm:self-center">
-                  <Link
+                  <AdminLink
                     href={`/shop/${cat.slug}`}
                     target="_blank"
                     className="p-2 text-stone-400 hover:text-stone-800 rounded hover:bg-stone-100 transition-colors"
                     title="View live category page"
                   >
                     <ExternalLink className="w-4 h-4" />
-                  </Link>
+                  </AdminLink>
 
                   <button
                     type="button"

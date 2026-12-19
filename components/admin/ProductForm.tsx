@@ -3,7 +3,7 @@
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import AdminLink from "./AdminLink";
 import {
   Save,
   ArrowLeft,
@@ -34,6 +34,7 @@ export default function ProductForm({
   isEdit = false,
 }: ProductFormProps) {
   const router = useRouter();
+  const productsHref = "/products";
 
   // Basic Information
   const [name, setName] = useState(initialProduct?.name || "");
@@ -261,7 +262,7 @@ export default function ProductForm({
       } else {
         await adminCreateProduct(apiPayload);
       }
-      router.push("/admin/products");
+      router.push(productsHref);
     } catch (err) {
       setErrorMessage(getApiErrorMessage(err, "Failed to save product."));
       setSaving(false);
@@ -273,12 +274,12 @@ export default function ProductForm({
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#EBE5DC]">
         <div className="flex items-center space-x-3">
-          <Link
-            href="/admin/products"
+          <AdminLink
+            href="/products"
             className="p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
-          </Link>
+          </AdminLink>
           <div>
             <span className="text-xs uppercase font-semibold tracking-[0.2em] text-[#475438]">
               {isEdit ? "Edit Silhouette" : "New Collection Style"}
@@ -290,12 +291,12 @@ export default function ProductForm({
         </div>
 
         <div className="flex items-center space-x-3">
-          <Link
-            href="/admin/products"
+          <AdminLink
+            href="/products"
             className="h-10 px-4 rounded-lg border border-stone-300 text-xs font-semibold uppercase tracking-[0.14em] text-stone-700 hover:bg-stone-50 flex items-center"
           >
             Cancel
-          </Link>
+          </AdminLink>
 
           <button
             type="submit"

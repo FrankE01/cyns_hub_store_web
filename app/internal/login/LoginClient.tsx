@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import StorefrontLink from "../../../components/admin/StorefrontLink";
 import {
   Lock,
   Mail,
@@ -18,6 +18,7 @@ import Logo from "../../../components/Logo";
 export default function AdminLoginPage() {
   const router = useRouter();
   const { login, isAuthenticated, isLoading } = useAdminAuth();
+  const dashboardHref = "/";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,9 +29,9 @@ export default function AdminLoginPage() {
   // If already authenticated, redirect to admin overview
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.replace("/admin");
+      router.replace(dashboardHref);
     }
-  }, [isLoading, isAuthenticated, router]);
+  }, [isLoading, isAuthenticated, router, dashboardHref]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +41,7 @@ export default function AdminLoginPage() {
     try {
       const result = await login(email, password);
       if (result.success) {
-        router.replace("/admin");
+        router.replace(dashboardHref);
       } else {
         setErrorMessage(
           result.error ||
@@ -173,12 +174,12 @@ export default function AdminLoginPage() {
 
         {/* Back to Storefront Link */}
         <div className="mt-6 text-center">
-          <Link
+          <StorefrontLink
             href="/"
             className="text-xs text-stone-500 hover:text-stone-800 underline underline-offset-4 transition-colors"
           >
             ← Return to Cyn&apos;s Hub Storefront
-          </Link>
+          </StorefrontLink>
         </div>
       </div>
     </div>

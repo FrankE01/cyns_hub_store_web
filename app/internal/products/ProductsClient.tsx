@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import AdminLink from "../../../components/admin/AdminLink";
+import StorefrontLink from "../../../components/admin/StorefrontLink";
 import {
   Plus,
   Search,
@@ -87,13 +88,13 @@ export default function AdminProductsPage() {
           </p>
         </div>
 
-        <Link
-          href="/admin/products/new"
+        <AdminLink
+          href="/products/new"
           className="h-10 px-4 rounded-lg bg-stone-900 hover:bg-black text-white text-xs font-semibold uppercase tracking-[0.14em] flex items-center space-x-1.5 transition-colors shadow-2xs self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>New Silhouette</span>
-        </Link>
+        </AdminLink>
       </div>
 
       {/* Filters & Search Toolbar */}
@@ -252,22 +253,22 @@ export default function AdminProductsPage() {
 
                   <td className="py-4 px-6 text-right">
                     <div className="flex items-center justify-end space-x-2">
-                      <Link
+                      <StorefrontLink
                         href={`/products/${product.slug}`}
                         target="_blank"
                         className="p-1.5 text-stone-400 hover:text-stone-800 rounded hover:bg-stone-100 transition-colors"
                         title="View on Storefront"
                       >
                         <ExternalLink className="w-4 h-4" />
-                      </Link>
+                      </StorefrontLink>
 
-                      <Link
-                        href={`/admin/products/${product.id}/edit`}
+                      <AdminLink
+                        href={`/products/${product.id}/edit`}
                         className="p-1.5 text-stone-500 hover:text-stone-900 rounded hover:bg-stone-100 transition-colors"
                         title="Edit Silhouette"
                       >
                         <Edit2 className="w-4 h-4" />
-                      </Link>
+                      </AdminLink>
 
                       <button
                         type="button"

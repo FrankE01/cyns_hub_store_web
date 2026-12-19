@@ -9,8 +9,15 @@ const extraImageHosts = (process.env.IMAGE_REMOTE_HOSTS ?? "")
     hostname,
   }));
 
+function apiInternalUrl(): string {
+  return (
+    process.env.API_INTERNAL_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:8000"
+  ).replace(/\/+$/, "");
+}
+
 const nextConfig: NextConfig = {
-  /* config options here */
   images: {
     remotePatterns: [...extraImageHosts],
   },
@@ -26,6 +33,17 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    const backend = apiInternalUrl();
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${backend}/api/:path*`,
+        },
+      ],
+    };
   },
 };
 

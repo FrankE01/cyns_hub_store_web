@@ -1,4 +1,4 @@
-import { API_BASE_URL, publicApi, type ApiSchemas } from "./client";
+import { getApiBaseUrl, publicApi, type ApiSchemas } from "./client";
 
 const SESSION_STORAGE_KEY = "cyns_hub_session_id";
 const ATTRIBUTION_STORAGE_KEY = "cyns_hub_attribution";
@@ -91,7 +91,7 @@ function flushWithKeepalive() {
   if (eventQueue.length === 0 || typeof window === "undefined") return;
   const batch = eventQueue.splice(0, 100);
   try {
-    void fetch(`${API_BASE_URL}/api/v1/analytics/events/batch`, {
+    void fetch(`${getApiBaseUrl()}/api/v1/analytics/events/batch`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ events: batch }),

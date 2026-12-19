@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import EditProductClient from "./EditProductClient";
 
+export const instant = false;
+
 interface EditProductPageProps {
   params: Promise<{ id: string }>;
 }

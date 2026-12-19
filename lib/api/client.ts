@@ -1,8 +1,28 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { components, paths } from "./schema";
 
-export const API_BASE_URL =
-  (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+const DEFAULT_INTERNAL_API_URL = "http://localhost:8000";
+
+function trimTrailingSlashes(value: string): string {
+  return value.replace(/\/+$/, "");
+}
+
+/**
+ * Browser requests go to the Next.js same-origin proxy (`/api/v1`) unless
+ * NEXT_PUBLIC_API_URL is set to an absolute FastAPI origin.
+ * Server-side fetches talk to FastAPI directly via API_INTERNAL_URL.
+ */
+export function getApiBaseUrl(): string {
+  if (typeof window === "undefined") {
+    const internal = process.env.API_INTERNAL_URL?.trim();
+    const publicUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+    return trimTrailingSlashes(internal || publicUrl || DEFAULT_INTERNAL_API_URL);
+  }
+
+  return trimTrailingSlashes(process.env.NEXT_PUBLIC_API_URL?.trim() ?? "");
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 const ACCESS_TOKEN_KEY = "cyns_hub_admin_access_token";
 const REFRESH_TOKEN_KEY = "cyns_hub_admin_refresh_token";

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import AdminLink from "../../../../../components/admin/AdminLink";
 import { Loader2 } from "lucide-react";
 import ProductForm from "../../../../../components/admin/ProductForm";
 import { adminGetProduct, adminListCategories } from "../../../../../lib/api";
@@ -46,12 +46,12 @@ export default function EditProductClient({ id }: { id: string }) {
         <p className="text-xs text-stone-500">
           The requested product ID &quot;{id}&quot; does not exist in the active catalog.
         </p>
-        <Link
-          href="/admin/products"
+        <AdminLink
+          href="/products"
           className="inline-block mt-2 px-4 py-2 bg-stone-900 text-white rounded-lg text-xs font-semibold uppercase tracking-wider"
         >
           Return to Catalog
-        </Link>
+        </AdminLink>
       </div>
     );
   }

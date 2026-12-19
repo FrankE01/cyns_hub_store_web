@@ -42,7 +42,7 @@ test.describe("Admin Portal & CMS", () => {
 
     await expect(page.getByText(/revenue collected/i)).toBeVisible();
     await expect(page.getByText(/pending fulfillment/i)).toBeVisible();
-    await expect(page.getByText(/active pre-orders/i)).toBeVisible();
+    await expect(page.getByText("Active Pre-Orders", { exact: true })).toBeVisible();
   });
 
   test("navigates to orders & dispatch management", async ({ page }) => {

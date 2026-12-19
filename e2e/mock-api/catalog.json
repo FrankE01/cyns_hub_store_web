@@ -1,0 +1,1388 @@
+{
+  "categories": [
+    {
+      "id": "new-arrivals",
+      "name": "New Arrivals",
+      "slug": "new-arrivals",
+      "description": "The latest curated drops and seasonal silhouettes.",
+      "image_url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800",
+      "display_order": 0,
+      "is_active": true,
+      "item_count": 18,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "dresses",
+      "name": "Dresses",
+      "slug": "dresses",
+      "description": "Flowing midi dresses, slip dresses, and effortless occasion wear.",
+      "image_url": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&q=80&w=800",
+      "display_order": 1,
+      "is_active": true,
+      "item_count": 24,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "sets",
+      "name": "Co-Ord Sets",
+      "slug": "sets",
+      "description": "Effortlessly matched sets designed for versatile everyday styling.",
+      "image_url": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=800",
+      "display_order": 2,
+      "is_active": true,
+      "item_count": 12,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "blazers",
+      "name": "Blazers & Tops",
+      "slug": "blazers",
+      "description": "Relaxed tailored blazers and breathable natural linen shirts.",
+      "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800",
+      "display_order": 3,
+      "is_active": true,
+      "item_count": 15,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "accessories",
+      "name": "Accessories",
+      "slug": "accessories",
+      "description": "Handcrafted woven bags, fine jewelry, and styling essentials.",
+      "image_url": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&q=80&w=800",
+      "display_order": 4,
+      "is_active": true,
+      "item_count": 9,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-3",
+      "category_id": "blazers",
+      "category": {
+        "id": "blazers",
+        "name": "Blazers & Tops",
+        "slug": "blazers",
+        "description": "Relaxed tailored blazers and breathable natural linen shirts.",
+        "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800",
+        "display_order": 3,
+        "is_active": true,
+        "item_count": 15,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Solene Blazer",
+      "slug": "solene-blazer",
+      "description": "Tailored with subtle precision, the solene blazer is a modern wardrobe essential. Cut from a breathable linen-cotton blend, its relaxed structure and neutral tone make it endlessly versatile layer it over anything, wear it everywhere.",
+      "price": "750.00",
+      "original_price": "850.00",
+      "availability_status": "available",
+      "is_featured": true,
+      "details": {
+        "fit": "Relaxed, structured silhouette model is 5'8\" and wears a size S",
+        "fabric": "55% Linen, 45% Organic Cotton",
+        "care": "Dry clean recommended or gentle machine wash cold line dry to preserve shape"
+      },
+      "tags": [
+        "Bestseller",
+        "New Drop",
+        "Tailored"
+      ],
+      "offers": [
+        "Order within the countdown for next day delivery in Accra.",
+        "Get 10% off your first purchase with coupon code WELCOME10.",
+        "Free nationwide shipping on all orders over GH₵ 500."
+      ],
+      "images": [
+        {
+          "id": "prod-3-img-1",
+          "product_id": "prod-3",
+          "url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=1200",
+          "alt_text": "Solene Blazer",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-3-img-2",
+          "product_id": "prod-3",
+          "url": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=1200",
+          "alt_text": "Solene Blazer",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-3-img-3",
+          "product_id": "prod-3",
+          "url": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=1200",
+          "alt_text": "Solene Blazer",
+          "display_order": 2,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-3-img-4",
+          "product_id": "prod-3",
+          "url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1200",
+          "alt_text": "Solene Blazer",
+          "display_order": 3,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v-sb-1",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-S-BEIGE",
+          "size": "S",
+          "color": "Beige",
+          "color_hex": "#C7B89E",
+          "price_override": null,
+          "stock_quantity": 12,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-2",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-M-BEIGE",
+          "size": "M",
+          "color": "Beige",
+          "color_hex": "#C7B89E",
+          "price_override": null,
+          "stock_quantity": 15,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-3",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-L-BEIGE",
+          "size": "L",
+          "color": "Beige",
+          "color_hex": "#C7B89E",
+          "price_override": null,
+          "stock_quantity": 8,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-4",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XL-BEIGE",
+          "size": "XL",
+          "color": "Beige",
+          "color_hex": "#C7B89E",
+          "price_override": null,
+          "stock_quantity": 4,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-5",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XXL-BEIGE",
+          "size": "XXL",
+          "color": "Beige",
+          "color_hex": "#C7B89E",
+          "price_override": null,
+          "stock_quantity": 0,
+          "is_active": false,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-6",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-S-BROWN",
+          "size": "S",
+          "color": "Brown",
+          "color_hex": "#B87E4B",
+          "price_override": null,
+          "stock_quantity": 6,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-7",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-M-BROWN",
+          "size": "M",
+          "color": "Brown",
+          "color_hex": "#B87E4B",
+          "price_override": null,
+          "stock_quantity": 8,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-8",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-L-BROWN",
+          "size": "L",
+          "color": "Brown",
+          "color_hex": "#B87E4B",
+          "price_override": null,
+          "stock_quantity": 3,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-9",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XL-BROWN",
+          "size": "XL",
+          "color": "Brown",
+          "color_hex": "#B87E4B",
+          "price_override": null,
+          "stock_quantity": 0,
+          "is_active": false,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-10",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XXL-BROWN",
+          "size": "XXL",
+          "color": "Brown",
+          "color_hex": "#B87E4B",
+          "price_override": null,
+          "stock_quantity": 0,
+          "is_active": false,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-11",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-S-GREY",
+          "size": "S",
+          "color": "Grey",
+          "color_hex": "#94989B",
+          "price_override": null,
+          "stock_quantity": 9,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-12",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-M-GREY",
+          "size": "M",
+          "color": "Grey",
+          "color_hex": "#94989B",
+          "price_override": null,
+          "stock_quantity": 11,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-13",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-L-GREY",
+          "size": "L",
+          "color": "Grey",
+          "color_hex": "#94989B",
+          "price_override": null,
+          "stock_quantity": 5,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-14",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XL-GREY",
+          "size": "XL",
+          "color": "Grey",
+          "color_hex": "#94989B",
+          "price_override": null,
+          "stock_quantity": 0,
+          "is_active": false,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-15",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XXL-GREY",
+          "size": "XXL",
+          "color": "Grey",
+          "color_hex": "#94989B",
+          "price_override": null,
+          "stock_quantity": 0,
+          "is_active": false,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-16",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-S-WHITE",
+          "size": "S",
+          "color": "White",
+          "color_hex": "#FAFAFA",
+          "price_override": null,
+          "stock_quantity": 7,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-17",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-M-WHITE",
+          "size": "M",
+          "color": "White",
+          "color_hex": "#FAFAFA",
+          "price_override": null,
+          "stock_quantity": 8,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-18",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-L-WHITE",
+          "size": "L",
+          "color": "White",
+          "color_hex": "#FAFAFA",
+          "price_override": null,
+          "stock_quantity": 2,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-19",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XL-WHITE",
+          "size": "XL",
+          "color": "White",
+          "color_hex": "#FAFAFA",
+          "price_override": null,
+          "stock_quantity": 0,
+          "is_active": false,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-sb-20",
+          "product_id": "prod-3",
+          "sku": "SOLENE-BLAZER-XXL-WHITE",
+          "size": "XXL",
+          "color": "White",
+          "color_hex": "#FAFAFA",
+          "price_override": null,
+          "stock_quantity": 0,
+          "is_active": false,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "available_colors": [
+        {
+          "name": "Brown",
+          "hex": "#B87E4B"
+        },
+        {
+          "name": "Beige",
+          "hex": "#C7B89E"
+        },
+        {
+          "name": "Grey",
+          "hex": "#94989B"
+        },
+        {
+          "name": "White",
+          "hex": "#FAFAFA"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-1",
+      "category_id": "clothing",
+      "category": {
+        "id": "clothing",
+        "name": "clothing",
+        "slug": "clothing",
+        "description": "",
+        "image_url": "/brand-fallback.svg",
+        "display_order": 5,
+        "is_active": true,
+        "item_count": 0,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Linen Oversized Shirt",
+      "slug": "linen-oversized-shirt",
+      "description": "A quintessential wardrobe staple crafted from 100% breathable organic linen. Features a relaxed silhouette with drop shoulders, pearlescent buttons, and a gently curved hem.",
+      "price": "420.00",
+      "original_price": "480.00",
+      "availability_status": "available",
+      "is_featured": true,
+      "details": {
+        "fit": "Relaxed oversized cut. Model is 5'8\" wearing size S.",
+        "fabric": "100% European Flax Linen.",
+        "care": "Machine wash cold on gentle cycle. Hang or flat dry."
+      },
+      "tags": [
+        "Bestseller",
+        "100% Linen"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-1-img-1",
+          "product_id": "prod-1",
+          "url": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Linen Oversized Shirt",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-1-img-2",
+          "product_id": "prod-1",
+          "url": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Linen Oversized Shirt",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-1-img-3",
+          "product_id": "prod-1",
+          "url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Linen Oversized Shirt",
+          "display_order": 2,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v1",
+          "product_id": "prod-1",
+          "sku": "LINEN-OVERSIZED-SHIRT-S-CREAM WHITE",
+          "size": "S",
+          "color": "Cream White",
+          "color_hex": "#F8F6F0",
+          "price_override": null,
+          "stock_quantity": 8,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v2",
+          "product_id": "prod-1",
+          "sku": "LINEN-OVERSIZED-SHIRT-M-CREAM WHITE",
+          "size": "M",
+          "color": "Cream White",
+          "color_hex": "#F8F6F0",
+          "price_override": null,
+          "stock_quantity": 12,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v3",
+          "product_id": "prod-1",
+          "sku": "LINEN-OVERSIZED-SHIRT-L-CREAM WHITE",
+          "size": "L",
+          "color": "Cream White",
+          "color_hex": "#F8F6F0",
+          "price_override": null,
+          "stock_quantity": 5,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v4",
+          "product_id": "prod-1",
+          "sku": "LINEN-OVERSIZED-SHIRT-S-WARM SAND",
+          "size": "S",
+          "color": "Warm Sand",
+          "color_hex": "#D8C7B0",
+          "price_override": null,
+          "stock_quantity": 6,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v5",
+          "product_id": "prod-1",
+          "sku": "LINEN-OVERSIZED-SHIRT-M-WARM SAND",
+          "size": "M",
+          "color": "Warm Sand",
+          "color_hex": "#D8C7B0",
+          "price_override": null,
+          "stock_quantity": 9,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "available_colors": [
+        {
+          "name": "Cream White",
+          "hex": "#F8F6F0"
+        },
+        {
+          "name": "Warm Sand",
+          "hex": "#D8C7B0"
+        },
+        {
+          "name": "Sage Olive",
+          "hex": "#7B866D"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-2",
+      "category_id": "dresses",
+      "category": {
+        "id": "dresses",
+        "name": "Dresses",
+        "slug": "dresses",
+        "description": "Flowing midi dresses, slip dresses, and effortless occasion wear.",
+        "image_url": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&q=80&w=800",
+        "display_order": 1,
+        "is_active": true,
+        "item_count": 24,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Sage Tiered Midi Dress",
+      "slug": "sage-tiered-midi-dress",
+      "description": "Designed for warm sunny days and celebratory evenings. Features a flattering V-neckline, adjustable waist tie, and a flowy tiered midi skirt that moves gracefully.",
+      "price": "580.00",
+      "original_price": "650.00",
+      "availability_status": "preorder",
+      "is_featured": false,
+      "details": {
+        "fit": "True to size. Flowing skirt with structured bust.",
+        "fabric": "70% Viscose, 30% Linen blend with cotton lining.",
+        "care": "Dry clean or delicate hand wash recommended."
+      },
+      "tags": [
+        "Pre-Order",
+        "Customer Favorite"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-2-img-1",
+          "product_id": "prod-2",
+          "url": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Sage Tiered Midi Dress",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-2-img-2",
+          "product_id": "prod-2",
+          "url": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Sage Tiered Midi Dress",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-2-img-3",
+          "product_id": "prod-2",
+          "url": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Sage Tiered Midi Dress",
+          "display_order": 2,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v6",
+          "product_id": "prod-2",
+          "sku": "SAGE-TIERED-MIDI-DRESS-S-SAGE GREEN",
+          "size": "S",
+          "color": "Sage Green",
+          "color_hex": "#8F9A82",
+          "price_override": null,
+          "stock_quantity": 15,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v7",
+          "product_id": "prod-2",
+          "sku": "SAGE-TIERED-MIDI-DRESS-M-SAGE GREEN",
+          "size": "M",
+          "color": "Sage Green",
+          "color_hex": "#8F9A82",
+          "price_override": null,
+          "stock_quantity": 10,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v8",
+          "product_id": "prod-2",
+          "sku": "SAGE-TIERED-MIDI-DRESS-L-SAGE GREEN",
+          "size": "L",
+          "color": "Sage Green",
+          "color_hex": "#8F9A82",
+          "price_override": null,
+          "stock_quantity": 8,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "available_colors": [
+        {
+          "name": "Sage Green",
+          "hex": "#8F9A82"
+        },
+        {
+          "name": "Noir Black",
+          "hex": "#1C1917"
+        },
+        {
+          "name": "Ivory",
+          "hex": "#F9F6F0"
+        }
+      ],
+      "is_pre_order": true,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-4",
+      "category_id": "accessories",
+      "category": {
+        "id": "accessories",
+        "name": "Accessories",
+        "slug": "accessories",
+        "description": "Handcrafted woven bags, fine jewelry, and styling essentials.",
+        "image_url": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&q=80&w=800",
+        "display_order": 4,
+        "is_active": true,
+        "item_count": 9,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Woven Rattan Crossbody Bag",
+      "slug": "woven-crossbody-bag",
+      "description": "Handcrafted by skilled artisans from sustainable woven rattan with genuine leather strap and buckle detailing. The perfect accent for effortless day-to-night styling.",
+      "price": "350.00",
+      "original_price": null,
+      "availability_status": "available",
+      "is_featured": false,
+      "details": {
+        "fit": "Dimensions: 22cm x 16cm x 8cm. Adjustable strap length up to 120cm.",
+        "fabric": "Natural Rattan & Genuine Leather.",
+        "care": "Wipe with damp cloth. Store in dry place."
+      },
+      "tags": [
+        "Artisan",
+        "Handmade"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-4-img-1",
+          "product_id": "prod-4",
+          "url": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Woven Rattan Crossbody Bag",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-4-img-2",
+          "product_id": "prod-4",
+          "url": "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Woven Rattan Crossbody Bag",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v13",
+          "product_id": "prod-4",
+          "sku": "WOVEN-CROSSBODY-BAG-M-HONEY RATTAN",
+          "size": "M",
+          "color": "Honey Rattan",
+          "color_hex": "#C69255",
+          "price_override": null,
+          "stock_quantity": 18,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "M"
+      ],
+      "available_colors": [
+        {
+          "name": "Honey Rattan",
+          "hex": "#C69255"
+        },
+        {
+          "name": "Espresso Brown",
+          "hex": "#4A3223"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-5",
+      "category_id": "sets",
+      "category": {
+        "id": "sets",
+        "name": "Co-Ord Sets",
+        "slug": "sets",
+        "description": "Effortlessly matched sets designed for versatile everyday styling.",
+        "image_url": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=800",
+        "display_order": 2,
+        "is_active": true,
+        "item_count": 12,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Striped Resort Knit Set",
+      "slug": "striped-knit-coord-set",
+      "description": "Two-piece ribbed knit set featuring a cropped buttoned shirt and flattering high-waisted shorts with a drawstring tie. Ultra soft, breathable, and designed for luxurious leisure.",
+      "price": "620.00",
+      "original_price": "690.00",
+      "availability_status": "available",
+      "is_featured": false,
+      "details": {
+        "fit": "Relaxed fit shirt with elasticated drawstring waist shorts.",
+        "fabric": "100% Fine Organic Cotton Knit.",
+        "care": "Cold gentle cycle inside out. Lay flat to dry."
+      },
+      "tags": [
+        "Co-ord",
+        "Limited Stock"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-5-img-1",
+          "product_id": "prod-5",
+          "url": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Striped Resort Knit Set",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-5-img-2",
+          "product_id": "prod-5",
+          "url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Striped Resort Knit Set",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v14",
+          "product_id": "prod-5",
+          "sku": "STRIPED-KNIT-COORD-SET-S-OATMEAL STRIPE",
+          "size": "S",
+          "color": "Oatmeal Stripe",
+          "color_hex": "#D6CCA9",
+          "price_override": null,
+          "stock_quantity": 6,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v15",
+          "product_id": "prod-5",
+          "sku": "STRIPED-KNIT-COORD-SET-M-OATMEAL STRIPE",
+          "size": "M",
+          "color": "Oatmeal Stripe",
+          "color_hex": "#D6CCA9",
+          "price_override": null,
+          "stock_quantity": 11,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "available_colors": [
+        {
+          "name": "Oatmeal Stripe",
+          "hex": "#D6CCA9"
+        },
+        {
+          "name": "Noir Stripe",
+          "hex": "#262626"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-6",
+      "category_id": "clothing",
+      "category": {
+        "id": "clothing",
+        "name": "clothing",
+        "slug": "clothing",
+        "description": "",
+        "image_url": "/brand-fallback.svg",
+        "display_order": 5,
+        "is_active": true,
+        "item_count": 0,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Wide Leg Pleated Jumpsuit",
+      "slug": "wide-leg-pleated-jumpsuit",
+      "description": "A statuesque silhouette featuring tailored bodice seams, deep side pockets, and dramatic wide pleated legs. Transitions seamlessly from formal occasions to weekend dinners.",
+      "price": "680.00",
+      "original_price": null,
+      "availability_status": "preorder",
+      "is_featured": false,
+      "details": {
+        "fit": "Fitted through the waist with dramatic flow through the legs.",
+        "fabric": "Premium Heavyweight Linen Blend.",
+        "care": "Steam or dry clean recommended."
+      },
+      "tags": [
+        "Pre-Order",
+        "Statement Piece"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-6-img-1",
+          "product_id": "prod-6",
+          "url": "https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Wide Leg Pleated Jumpsuit",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-6-img-2",
+          "product_id": "prod-6",
+          "url": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Wide Leg Pleated Jumpsuit",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v16",
+          "product_id": "prod-6",
+          "sku": "WIDE-LEG-PLEATED-JUMPSUIT-S-PITCH BLACK",
+          "size": "S",
+          "color": "Pitch Black",
+          "color_hex": "#171717",
+          "price_override": null,
+          "stock_quantity": 20,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v17",
+          "product_id": "prod-6",
+          "sku": "WIDE-LEG-PLEATED-JUMPSUIT-M-PITCH BLACK",
+          "size": "M",
+          "color": "Pitch Black",
+          "color_hex": "#171717",
+          "price_override": null,
+          "stock_quantity": 20,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "available_colors": [
+        {
+          "name": "Pitch Black",
+          "hex": "#171717"
+        },
+        {
+          "name": "Deep Olive",
+          "hex": "#4B5320"
+        }
+      ],
+      "is_pre_order": true,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-7",
+      "category_id": "blazers",
+      "category": {
+        "id": "blazers",
+        "name": "Blazers & Tops",
+        "slug": "blazers",
+        "description": "Relaxed tailored blazers and breathable natural linen shirts.",
+        "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800",
+        "display_order": 3,
+        "is_active": true,
+        "item_count": 15,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Black Blazer",
+      "slug": "black-blazer",
+      "description": "A sharp, structured silhouette in midnight noir. Cut with notched lapels and single-button closure for an elevated finish.",
+      "price": "720.00",
+      "original_price": "790.00",
+      "availability_status": "available",
+      "is_featured": false,
+      "details": {
+        "fit": "Tailored fit. Structured shoulders.",
+        "fabric": "Wool-polyester crease-resistant blend.",
+        "care": "Dry clean only."
+      },
+      "tags": [
+        "Tailored",
+        "Classics"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-7-img-1",
+          "product_id": "prod-7",
+          "url": "https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Black Blazer",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-7-img-2",
+          "product_id": "prod-7",
+          "url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Black Blazer",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v-bb-1",
+          "product_id": "prod-7",
+          "sku": "BLACK-BLAZER-S-NOIR BLACK",
+          "size": "S",
+          "color": "Noir Black",
+          "color_hex": "#111111",
+          "price_override": null,
+          "stock_quantity": 8,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-bb-2",
+          "product_id": "prod-7",
+          "sku": "BLACK-BLAZER-M-NOIR BLACK",
+          "size": "M",
+          "color": "Noir Black",
+          "color_hex": "#111111",
+          "price_override": null,
+          "stock_quantity": 14,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "available_colors": [
+        {
+          "name": "Noir Black",
+          "hex": "#111111"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-8",
+      "category_id": "clothing",
+      "category": {
+        "id": "clothing",
+        "name": "clothing",
+        "slug": "clothing",
+        "description": "",
+        "image_url": "/brand-fallback.svg",
+        "display_order": 5,
+        "is_active": true,
+        "item_count": 0,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Grey Turtleneck",
+      "slug": "grey-turtleneck",
+      "description": "Minimalist fine-gauge ribbed turtleneck knit in slate grey. Ideal for layering under blazers or pairing with wide-leg trousers.",
+      "price": "420.00",
+      "original_price": null,
+      "availability_status": "available",
+      "is_featured": false,
+      "details": {
+        "fit": "Slim ribbed fit with generous stretch.",
+        "fabric": "90% Modal Cotton, 10% Elastane.",
+        "care": "Gentle machine wash cold."
+      },
+      "tags": [
+        "Essential",
+        "Layering"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-8-img-1",
+          "product_id": "prod-8",
+          "url": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Grey Turtleneck",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-8-img-2",
+          "product_id": "prod-8",
+          "url": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Grey Turtleneck",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v-gt-1",
+          "product_id": "prod-8",
+          "sku": "GREY-TURTLENECK-S-SLATE GREY",
+          "size": "S",
+          "color": "Slate Grey",
+          "color_hex": "#6B7280",
+          "price_override": null,
+          "stock_quantity": 10,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-gt-2",
+          "product_id": "prod-8",
+          "sku": "GREY-TURTLENECK-M-SLATE GREY",
+          "size": "M",
+          "color": "Slate Grey",
+          "color_hex": "#6B7280",
+          "price_override": null,
+          "stock_quantity": 16,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "available_colors": [
+        {
+          "name": "Slate Grey",
+          "hex": "#6B7280"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-9",
+      "category_id": "blazers",
+      "category": {
+        "id": "blazers",
+        "name": "Blazers & Tops",
+        "slug": "blazers",
+        "description": "Relaxed tailored blazers and breathable natural linen shirts.",
+        "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800",
+        "display_order": 3,
+        "is_active": true,
+        "item_count": 15,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Aqua Blazer",
+      "slug": "aqua-blazer",
+      "description": "Vibrant teal-aqua tailored jacket designed to make an unforgettable entrance. Unlined for airy tropical breathability.",
+      "price": "780.00",
+      "original_price": null,
+      "availability_status": "available",
+      "is_featured": false,
+      "details": {
+        "fit": "Relaxed boyfriend silhouette.",
+        "fabric": "60% Linen, 40% Viscose.",
+        "care": "Dry clean only."
+      },
+      "tags": [
+        "Statement",
+        "Color Pop"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-9-img-1",
+          "product_id": "prod-9",
+          "url": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Aqua Blazer",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-9-img-2",
+          "product_id": "prod-9",
+          "url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Aqua Blazer",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v-ab-1",
+          "product_id": "prod-9",
+          "sku": "AQUA-BLAZER-S-DEEP AQUA",
+          "size": "S",
+          "color": "Deep Aqua",
+          "color_hex": "#2E6B65",
+          "price_override": null,
+          "stock_quantity": 7,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-ab-2",
+          "product_id": "prod-9",
+          "sku": "AQUA-BLAZER-M-DEEP AQUA",
+          "size": "M",
+          "color": "Deep Aqua",
+          "color_hex": "#2E6B65",
+          "price_override": null,
+          "stock_quantity": 9,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "available_colors": [
+        {
+          "name": "Deep Aqua",
+          "hex": "#2E6B65"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "prod-10",
+      "category_id": "blazers",
+      "category": {
+        "id": "blazers",
+        "name": "Blazers & Tops",
+        "slug": "blazers",
+        "description": "Relaxed tailored blazers and breathable natural linen shirts.",
+        "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800",
+        "display_order": 3,
+        "is_active": true,
+        "item_count": 15,
+        "created_at": "2026-01-01T00:00:00Z",
+        "updated_at": "2026-01-01T00:00:00Z"
+      },
+      "name": "Olive Plaid Coat",
+      "slug": "olive-plaid-coat",
+      "description": "Lightweight duster trench coat in an understated earthy olive plaid weave. Accented with tortoiseshell buttons and self-tie belt.",
+      "price": "890.00",
+      "original_price": null,
+      "availability_status": "available",
+      "is_featured": false,
+      "details": {
+        "fit": "Oversized draping duster length.",
+        "fabric": "Woven Cotton-Linen Canvas.",
+        "care": "Dry clean recommended."
+      },
+      "tags": [
+        "Outerwear",
+        "Premium"
+      ],
+      "offers": [],
+      "images": [
+        {
+          "id": "prod-10-img-1",
+          "product_id": "prod-10",
+          "url": "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Olive Plaid Coat",
+          "display_order": 0,
+          "is_primary": true,
+          "created_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "prod-10-img-2",
+          "product_id": "prod-10",
+          "url": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=900",
+          "alt_text": "Olive Plaid Coat",
+          "display_order": 1,
+          "is_primary": false,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "variants": [
+        {
+          "id": "v-oc-1",
+          "product_id": "prod-10",
+          "sku": "OLIVE-PLAID-COAT-S-EARTHY OLIVE PLAID",
+          "size": "S",
+          "color": "Earthy Olive Plaid",
+          "color_hex": "#555A44",
+          "price_override": null,
+          "stock_quantity": 5,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "v-oc-2",
+          "product_id": "prod-10",
+          "sku": "OLIVE-PLAID-COAT-M-EARTHY OLIVE PLAID",
+          "size": "M",
+          "color": "Earthy Olive Plaid",
+          "color_hex": "#555A44",
+          "price_override": null,
+          "stock_quantity": 8,
+          "is_active": true,
+          "created_at": "2026-01-01T00:00:00Z",
+          "updated_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "available_sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "available_colors": [
+        {
+          "name": "Earthy Olive Plaid",
+          "hex": "#555A44"
+        }
+      ],
+      "is_pre_order": false,
+      "preorder_campaign": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}

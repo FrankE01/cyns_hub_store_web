@@ -59,7 +59,8 @@ export function shouldPassthroughProxyPath(pathname: string): boolean {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
     pathname === "/favicon.ico" ||
-    pathname === "/brand-fallback.svg"
+    pathname === "/brand-fallback.svg" ||
+    pathname === "/health"
   ) {
     return true;
   }

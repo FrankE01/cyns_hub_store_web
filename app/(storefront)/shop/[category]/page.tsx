@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchCategories, fetchProducts } from "../../../../lib/api";
 import ShopClient from "../../../../components/shop/ShopClient";
+import ShopSkeleton from "../../../../components/shop/ShopSkeleton";
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   };
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
+export async function CategoryContent({ params }: CategoryPageProps) {
   const { category } = await params;
   const cleanCategory = (category || "").toLowerCase();
 
@@ -70,5 +72,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       categoryTitle={title}
       categoryDescription={description}
     />
+  );
+}
+
+export default function CategoryPage({ params }: CategoryPageProps) {
+  return (
+    <Suspense fallback={<ShopSkeleton />}>
+      <CategoryContent params={params} />
+    </Suspense>
   );
 }

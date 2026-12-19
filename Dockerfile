@@ -16,7 +16,9 @@ RUN pnpm install --frozen-lockfile
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
+ARG IMAGE_REMOTE_HOSTS=res.cloudinary.com
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    IMAGE_REMOTE_HOSTS=$IMAGE_REMOTE_HOSTS
 RUN pnpm build
 
 # Production runner stage
@@ -26,11 +28,25 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME="0.0.0.0"
 
+# Coolify HTTP health checks run inside the container and need curl or wget.
+RUN apk add --no-cache curl
+
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
+# next start reloads next.config.ts. Without it, Cache Components/PPR stay off
+# and prerendered storefront routes fail with a static-to-dynamic error.
+COPY --from=builder /app/next.config.ts ./next.config.ts
+COPY --from=builder /app/tsconfig.json ./tsconfig.json
+COPY --from=builder /app/proxy.ts ./proxy.ts
+COPY --from=builder /app/lib ./lib
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 
 EXPOSE 3000
 
-CMD ["pnpm", "start"]
+# Used when Coolify's dashboard health check is disabled. Path matches GET /health.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl --fail --silent --show-error http://localhost:3000/health > /dev/null || exit 1
+
+CMD ["node_modules/.bin/next", "start"]

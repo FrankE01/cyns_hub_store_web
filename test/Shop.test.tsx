@@ -3,7 +3,11 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { CartProvider } from "../lib/store/cart";
 import ShopClient from "../components/shop/ShopClient";
-import CategoryPage, { generateMetadata } from "../app/(storefront)/shop/[category]/page";
+import CategoryPage, {
+  CategoryContent,
+  generateMetadata,
+} from "../app/(storefront)/shop/[category]/page";
+import ShopPage from "../app/(storefront)/shop/page";
 import { CATEGORIES, PRODUCTS } from "../lib/data/products";
 
 vi.mock("../lib/api", async (importOriginal) => {
@@ -26,8 +30,25 @@ describe("Shop Catalog Page", () => {
     localStorage.clear();
   });
 
-  it("renders CategoryPage for valid category (dresses)", async () => {
-    const page = await CategoryPage({
+  it("renders ShopPage with Suspense boundary and ShopSkeleton fallback", () => {
+    const { container } = render(
+      <CartProvider>
+        <ShopPage />
+      </CartProvider>
+    );
+    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+  });
+
+  it("renders CategoryPage with Suspense boundary and ShopSkeleton fallback", () => {
+    const page = CategoryPage({
+      params: Promise.resolve({ category: "dresses" }),
+    });
+    const { container } = render(<CartProvider>{page}</CartProvider>);
+    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+  });
+
+  it("renders CategoryContent for valid category (dresses)", async () => {
+    const page = await CategoryContent({
       params: Promise.resolve({ category: "dresses" }),
     });
 
@@ -36,9 +57,9 @@ describe("Shop Catalog Page", () => {
     expect(screen.getByRole("heading", { name: "Dresses" })).toBeDefined();
   });
 
-  it("triggers notFound on CategoryPage for non-existent category (hv)", async () => {
+  it("triggers notFound on CategoryContent for non-existent category (hv)", async () => {
     await expect(
-      CategoryPage({
+      CategoryContent({
         params: Promise.resolve({ category: "hv" }),
       })
     ).rejects.toThrow();

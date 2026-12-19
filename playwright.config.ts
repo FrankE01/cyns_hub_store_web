@@ -25,6 +25,6 @@ export default defineConfig({
     command: "npx next build --webpack && npx next start -p 3005",
     url: "http://127.0.0.1:3005",
     reuseExistingServer: !process.env.CI,
-    timeout: 120000,
+    timeout: 180000,
   },
 });

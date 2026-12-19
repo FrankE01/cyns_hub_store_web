@@ -36,6 +36,13 @@ vi.mock("../lib/api", async (importOriginal) => {
     createOrder: (...args: unknown[]) => mockCreateOrder(...args),
     fetchStorefrontConfig: (...args: unknown[]) => mockFetchStorefrontConfig(...args),
     fetchCategories: (...args: unknown[]) => mockFetchCategories(...args),
+    fetchProducts: vi.fn().mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: 50,
+      pages: 0,
+    }),
     trackEvent: vi.fn(),
   };
 });

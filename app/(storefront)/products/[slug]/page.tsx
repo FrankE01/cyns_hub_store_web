@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { fetchProductBySlug, fetchRelatedProducts } from "../../../../lib/api";
-import ProductDetailsClient from "../../../../components/pdp/ProductDetailsClient";
+import { fetchProductBySlug } from "../../../../lib/api";
+import { ProductContent } from "./ProductContent";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -101,19 +100,6 @@ function ProductSkeleton() {
       </div>
     </div>
   );
-}
-
-async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const product = await fetchProductBySlug(slug);
-
-  if (!product) {
-    notFound();
-  }
-
-  const relatedProducts = await fetchRelatedProducts(product, 4);
-
-  return <ProductDetailsClient product={product} relatedProducts={relatedProducts} />;
 }
 
 export default function ProductPage({ params }: ProductPageProps) {

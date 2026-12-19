@@ -1,10 +1,27 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import StorefrontPage from "@/app/(storefront)/page";
 import { CartProvider } from "@/lib/store/cart";
+import { PRODUCTS } from "@/lib/data/products";
+
+vi.mock("@/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api")>();
+  const { PRODUCTS: fixtureProducts } = await import("@/lib/data/products");
+  return {
+    ...actual,
+    fetchProducts: vi.fn().mockResolvedValue({
+      items: fixtureProducts,
+      total: fixtureProducts.length,
+      page: 1,
+      pageSize: 20,
+      pages: 1,
+    }),
+    trackEvent: vi.fn(),
+  };
+});
 
 describe("Storefront Page Component", () => {
-  it("renders hero logo and product sections", () => {
+  it("renders hero logo and mocked catalog products", async () => {
     render(
       <CartProvider>
         <StorefrontPage />
@@ -23,6 +40,8 @@ describe("Storefront Page Component", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: /the pre-order collection/i })
     ).toBeInTheDocument();
+
+    expect(await screen.findByText(PRODUCTS[0].name)).toBeInTheDocument();
   });
 
   it("renders customer social proof ratings", () => {

@@ -4,9 +4,9 @@ import React from "react";
 import { CartProvider } from "../lib/store/cart";
 import ShopClient from "../components/shop/ShopClient";
 import CategoryPage, {
-  CategoryContent,
   generateMetadata,
 } from "../app/(storefront)/shop/[category]/page";
+import { CategoryContent } from "../app/(storefront)/shop/[category]/CategoryContent";
 import ShopPage from "../app/(storefront)/shop/page";
 import { CATEGORIES, PRODUCTS } from "../lib/data/products";
 
@@ -55,6 +55,7 @@ describe("Shop Catalog Page", () => {
     render(<CartProvider>{page}</CartProvider>);
 
     expect(screen.getByRole("heading", { name: "Dresses" })).toBeDefined();
+    expect(screen.getByText("Sage Tiered Midi Dress")).toBeDefined();
   });
 
   it("triggers notFound on CategoryContent for non-existent category (hv)", async () => {

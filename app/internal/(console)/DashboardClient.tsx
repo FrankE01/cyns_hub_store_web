@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import AdminLink from "../../components/admin/AdminLink";
+import AdminLink from "../../../components/admin/AdminLink";
 import {
   TrendingUp,
   ShoppingBag,
@@ -18,9 +18,9 @@ import {
   adminGetAnalyticsAcquisition,
   adminGetAnalyticsFunnel,
   adminListOrders,
-} from "../../lib/api";
-import type { FunnelAnalytics, Order } from "../../lib/types";
-import { formatPrice } from "../../lib/utils";
+} from "../../../lib/api";
+import type { FunnelAnalytics, Order } from "../../../lib/types";
+import { formatPrice } from "../../../lib/utils";
 
 const EMPTY_ANALYTICS: FunnelAnalytics = {
   storeVisits: 0,

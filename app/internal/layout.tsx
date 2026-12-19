@@ -1,5 +1,5 @@
 import { AdminHostProvider } from "../../lib/store/adminHost";
-import AdminChrome from "./AdminChrome";
+import { AdminAuthProvider } from "../../lib/store/auth";
 
 export const instant = false;
 
@@ -10,7 +10,7 @@ export default function AdminLayout({
 }>) {
   return (
     <AdminHostProvider>
-      <AdminChrome>{children}</AdminChrome>
+      <AdminAuthProvider>{children}</AdminAuthProvider>
     </AdminHostProvider>
   );
 }

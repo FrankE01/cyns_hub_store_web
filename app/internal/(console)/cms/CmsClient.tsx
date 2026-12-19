@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import StorefrontLink from "../../../components/admin/StorefrontLink";
+import StorefrontLink from "../../../../components/admin/StorefrontLink";
 import {
   Sparkles,
   Save,
@@ -15,8 +15,8 @@ import {
   adminUpdateStorefrontConfig,
   fetchStorefrontConfig,
   getApiErrorMessage,
-} from "../../../lib/api";
-import ImageUploadField from "../../../components/admin/ImageUploadField";
+} from "../../../../lib/api";
+import ImageUploadField from "../../../../components/admin/ImageUploadField";
 
 export default function StorefrontCMSPage() {
   const [announcement, setAnnouncement] = useState(

@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import AdminLink from "../../../components/admin/AdminLink";
-import StorefrontLink from "../../../components/admin/StorefrontLink";
+import AdminLink from "../../../../components/admin/AdminLink";
+import StorefrontLink from "../../../../components/admin/StorefrontLink";
 import {
   Plus,
   Search,
@@ -18,9 +18,9 @@ import {
   adminListCategories,
   adminListProducts,
   getApiErrorMessage,
-} from "../../../lib/api";
-import type { Category, Product } from "../../../lib/types";
-import { formatPrice } from "../../../lib/utils";
+} from "../../../../lib/api";
+import type { Category, Product } from "../../../../lib/types";
+import { formatPrice } from "../../../../lib/utils";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);

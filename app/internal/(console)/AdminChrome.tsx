@@ -16,16 +16,12 @@ import {
   X,
   Plus,
 } from "lucide-react";
-import {
-  AdminAuthProvider,
-  AdminRouteGuard,
-  useAdminAuth,
-} from "../../lib/store/auth";
-import { isAdminLoginPath, publicAdminPath } from "../../lib/adminPaths";
-import { adminListOrders } from "../../lib/api";
-import Logo from "../../components/Logo";
-import AdminLink from "../../components/admin/AdminLink";
-import StorefrontLink from "../../components/admin/StorefrontLink";
+import { AdminRouteGuard, useAdminAuth } from "../../../lib/store/auth";
+import { isAdminLoginPath, publicAdminPath } from "../../../lib/adminPaths";
+import { adminListOrders } from "../../../lib/api";
+import Logo from "../../../components/Logo";
+import AdminLink from "../../../components/admin/AdminLink";
+import StorefrontLink from "../../../components/admin/StorefrontLink";
 
 const ADMIN_NAV = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -249,12 +245,10 @@ export default function AdminChrome({
   children: React.ReactNode;
 }>) {
   return (
-    <AdminAuthProvider>
-      <Suspense fallback={<AdminLoadingShell />}>
-        <AdminRouteGuard>
-          <AdminShell>{children}</AdminShell>
-        </AdminRouteGuard>
-      </Suspense>
-    </AdminAuthProvider>
+    <Suspense fallback={<AdminLoadingShell />}>
+      <AdminRouteGuard>
+        <AdminShell>{children}</AdminShell>
+      </AdminRouteGuard>
+    </Suspense>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import AdminLink from "../../../components/admin/AdminLink";
+import AdminLink from "../../../../components/admin/AdminLink";
 import {
   Plus,
   Trash2,
@@ -19,9 +19,9 @@ import {
   adminListCategories,
   adminUpdateCategory,
   getApiErrorMessage,
-} from "../../../lib/api";
-import { Category } from "../../../lib/types";
-import ImageUploadField from "../../../components/admin/ImageUploadField";
+} from "../../../../lib/api";
+import { Category } from "../../../../lib/types";
+import ImageUploadField from "../../../../components/admin/ImageUploadField";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);

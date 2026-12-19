@@ -5,6 +5,14 @@ test.use({
 });
 
 test.describe("Admin Portal & CMS", () => {
+  test("login page HTML includes the sign-in form", async ({ page }) => {
+    const response = await page.goto("/login");
+    expect(response?.ok()).toBeTruthy();
+    const html = await response!.text();
+    expect(html).toContain("Owner Email Address");
+    expect(html).toContain("Sign In to Cyn");
+  });
+
   test("route guard protects the dashboard and redirects to login", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/login/);

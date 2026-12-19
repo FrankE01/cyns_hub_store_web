@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import AdminLink from "../../../../../components/admin/AdminLink";
+import AdminLink from "../../../../../../components/admin/AdminLink";
 import { Loader2 } from "lucide-react";
-import ProductForm from "../../../../../components/admin/ProductForm";
-import { adminGetProduct, adminListCategories } from "../../../../../lib/api";
-import type { Category, Product } from "../../../../../lib/types";
+import ProductForm from "../../../../../../components/admin/ProductForm";
+import { adminGetProduct, adminListCategories } from "../../../../../../lib/api";
+import type { Category, Product } from "../../../../../../lib/types";
 
 export default function EditProductClient({ id }: { id: string }) {
   const [product, setProduct] = useState<Product | null>(null);

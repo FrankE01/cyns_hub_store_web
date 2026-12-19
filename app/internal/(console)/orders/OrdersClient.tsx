@@ -15,9 +15,9 @@ import {
   adminListOrders,
   adminUpdateOrderStatus,
   getApiErrorMessage,
-} from "../../../lib/api";
-import { Order, FulfillmentStatus, PaymentStatus } from "../../../lib/types";
-import { formatPrice } from "../../../lib/utils";
+} from "../../../../lib/api";
+import { Order, FulfillmentStatus, PaymentStatus } from "../../../../lib/types";
+import { formatPrice } from "../../../../lib/utils";
 
 const STATUS_TABS = [
   { id: "all", label: "All Orders" },

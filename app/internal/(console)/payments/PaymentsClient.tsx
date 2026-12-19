@@ -15,8 +15,8 @@ import {
   adminVerifyPayment,
   getApiErrorMessage,
   type ApiSchemas,
-} from "../../../lib/api";
-import { formatPrice } from "../../../lib/utils";
+} from "../../../../lib/api";
+import { formatPrice } from "../../../../lib/utils";
 
 function toNumber(value: string | number | null | undefined): number {
   if (typeof value === "number") return value;

@@ -1,17 +1,32 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, Search, User, ShoppingBag, X } from "lucide-react";
 import { useCart } from "../lib/store/cart";
-import { useCMSStore } from "../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../lib/store/storefrontConfig";
+import { adminOriginFromHost } from "../lib/hosts";
 import Logo from "./Logo";
+
+function subscribeToHost() {
+  return () => undefined;
+}
+
+function getBrowserHost() {
+  return window.location.host;
+}
+
+function getServerHost() {
+  return "";
+}
 
 export default function Navbar() {
   const { totalCount, openDrawer } = useCart();
-  const { categories } = useCMSStore();
+  const { categories } = useStorefrontConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const host = useSyncExternalStore(subscribeToHost, getBrowserHost, getServerHost);
+  const adminPortalHref = host ? `${adminOriginFromHost(host)}/` : "#";
 
   const navLinks = [
     { label: "NEW ARRIVALS", href: "/shop" },
@@ -150,7 +165,7 @@ export default function Navbar() {
               </Link>
 
               <Link
-                href="/admin"
+                href={adminPortalHref}
                 className="hidden sm:flex p-2 hover:text-stone-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#475438] rounded-full"
                 aria-label="Account / Support"
               >

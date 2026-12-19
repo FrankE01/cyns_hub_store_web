@@ -54,6 +54,7 @@ export interface Product {
 export interface CartItem {
   id: string; // unique cart item id (product id + variant id)
   productId: string;
+  variantId?: string;
   productName: string;
   slug: string;
   price: number;

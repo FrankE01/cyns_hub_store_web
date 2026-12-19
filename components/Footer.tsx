@@ -11,7 +11,7 @@ import {
   Check,
   ArrowRight,
 } from "lucide-react";
-import { useCMSStore } from "../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../lib/store/storefrontConfig";
 
 function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -45,7 +45,7 @@ function TikTokIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
 }
 
 export default function Footer() {
-  const { categories, sections } = useCMSStore();
+  const { categories, sections } = useStorefrontConfig();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -135,7 +135,7 @@ export default function Footer() {
               style={{ position: "relative" }}
             >
               <Image
-                src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=600"
+                src="/brand-fallback.svg"
                 alt="Curated Collection"
                 fill
                 className="object-cover pointer-events-none"

@@ -1,10 +1,25 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { CartProvider } from "../lib/store/cart";
 import ProductDetailsClient from "../components/pdp/ProductDetailsClient";
 import ProductPage from "../app/(storefront)/products/[slug]/page";
+import { ProductContent } from "../app/(storefront)/products/[slug]/ProductContent";
 import { getProductBySlug, getRelatedProducts } from "../lib/data/products";
+
+vi.mock("@/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api")>();
+  const { getProductBySlug: getFixtureProduct, getRelatedProducts: getFixtureRelated } =
+    await import("../lib/data/products");
+  return {
+    ...actual,
+    fetchProductBySlug: vi.fn(async (slug: string) => getFixtureProduct(slug) ?? null),
+    fetchRelatedProducts: vi.fn(async (product: { id: string }, limit = 4) =>
+      getFixtureRelated(product.id, limit)
+    ),
+    trackEvent: vi.fn(),
+  };
+});
 
 describe("Product Details Page (PDP)", () => {
   const soleneBlazer = getProductBySlug("solene-blazer")!;
@@ -21,6 +36,15 @@ describe("Product Details Page (PDP)", () => {
 
     const { container } = render(<CartProvider>{pageElement}</CartProvider>);
     expect(container.querySelector(".animate-pulse")).not.toBeNull();
+  });
+
+  it("renders the mocked catalog product from ProductContent", async () => {
+    const page = await ProductContent({
+      params: Promise.resolve({ slug: "solene-blazer" }),
+    });
+
+    render(<CartProvider>{page}</CartProvider>);
+    expect(screen.getByRole("heading", { name: "Solene Blazer" })).toBeInTheDocument();
   });
 
   it("renders Solene Blazer with correct title, price, countdown, and accordions", () => {

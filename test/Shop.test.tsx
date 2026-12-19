@@ -1,29 +1,66 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { CartProvider } from "../lib/store/cart";
 import ShopClient from "../components/shop/ShopClient";
-import CategoryPage, { generateMetadata } from "../app/(storefront)/shop/[category]/page";
-import { PRODUCTS } from "../lib/data/products";
+import CategoryPage, {
+  generateMetadata,
+} from "../app/(storefront)/shop/[category]/page";
+import { CategoryContent } from "../app/(storefront)/shop/[category]/CategoryContent";
+import ShopPage from "../app/(storefront)/shop/page";
+import { CATEGORIES, PRODUCTS } from "../lib/data/products";
+
+vi.mock("../lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/api")>();
+  const { CATEGORIES: cats, PRODUCTS: prods } = await import("../lib/data/products");
+  return {
+    ...actual,
+    fetchCategories: vi.fn().mockResolvedValue(cats),
+    fetchProducts: vi.fn().mockImplementation(async (params?: { category?: string }) => {
+      const items = params?.category
+        ? prods.filter((p) => p.category === params.category)
+        : prods;
+      return { items, total: items.length, page: 1, pageSize: 100, pages: 1 };
+    }),
+  };
+});
 
 describe("Shop Catalog Page", () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it("renders CategoryPage for valid category (dresses)", async () => {
-    const page = await CategoryPage({
+  it("renders ShopPage with Suspense boundary and ShopSkeleton fallback", () => {
+    const { container } = render(
+      <CartProvider>
+        <ShopPage />
+      </CartProvider>
+    );
+    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+  });
+
+  it("renders CategoryPage with Suspense boundary and ShopSkeleton fallback", () => {
+    const page = CategoryPage({
+      params: Promise.resolve({ category: "dresses" }),
+    });
+    const { container } = render(<CartProvider>{page}</CartProvider>);
+    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+  });
+
+  it("renders CategoryContent for valid category (dresses)", async () => {
+    const page = await CategoryContent({
       params: Promise.resolve({ category: "dresses" }),
     });
 
     render(<CartProvider>{page}</CartProvider>);
 
     expect(screen.getByRole("heading", { name: "Dresses" })).toBeDefined();
+    expect(screen.getByText("Sage Tiered Midi Dress")).toBeDefined();
   });
 
-  it("triggers notFound on CategoryPage for non-existent category (hv)", async () => {
+  it("triggers notFound on CategoryContent for non-existent category (hv)", async () => {
     await expect(
-      CategoryPage({
+      CategoryContent({
         params: Promise.resolve({ category: "hv" }),
       })
     ).rejects.toThrow();
@@ -44,7 +81,7 @@ describe("Shop Catalog Page", () => {
   it("renders catalog banner, category pills, and product cards", () => {
     render(
       <CartProvider>
-        <ShopClient products={PRODUCTS} />
+        <ShopClient products={PRODUCTS} categories={CATEGORIES} />
       </CartProvider>
     );
 

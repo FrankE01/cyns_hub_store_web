@@ -2,12 +2,22 @@
 
 import React, { useState, useRef, useId } from "react";
 import Image from "next/image";
-import { Upload, Link as LinkIcon, X, Check, AlertCircle, RefreshCw } from "lucide-react";
+import {
+  Upload,
+  Link as LinkIcon,
+  X,
+  Check,
+  AlertCircle,
+  RefreshCw,
+  Loader2,
+} from "lucide-react";
+import { getApiErrorMessage, uploadAdminMedia, type ApiSchemas } from "../../lib/api";
 
 export interface ImageUploadFieldProps {
   label?: string;
   value: string;
   onChange: (value: string) => void;
+  folder?: ApiSchemas["MediaFolder"];
   helperText?: string;
   placeholder?: string;
   className?: string;
@@ -15,14 +25,15 @@ export interface ImageUploadFieldProps {
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/svg+xml", "image/gif", "image/avif"];
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function ImageUploadField({
   label,
   value,
   onChange,
+  folder = "products",
   helperText,
-  placeholder = "https://images.unsplash...",
+  placeholder = "https://res.cloudinary.com/...",
   className = "",
   id: customId,
 }: ImageUploadFieldProps) {
@@ -30,21 +41,19 @@ export default function ImageUploadField({
   const inputId = customId || generatedId;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Determine initial mode based on whether current value is a data URL or external link
-  const [mode, setMode] = useState<"upload" | "url">(() => {
-    return value.startsWith("data:") ? "upload" : "upload";
-  });
+  const [mode, setMode] = useState<"upload" | "url">("upload");
   const [isDragging, setIsDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
 
   const isDataUrl = value.startsWith("data:") || value.startsWith("blob:");
 
-  const handleFileProcess = (file: File) => {
+  const handleFileProcess = async (file: File) => {
     setError(null);
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setError("Please select a valid image file (JPG, PNG, WebP, SVG, GIF, or AVIF).");
+      setError("Please select a valid image file (JPG, PNG, or WebP).");
       return;
     }
 
@@ -53,25 +62,23 @@ export default function ImageUploadField({
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setFileName(file.name);
-        onChange(reader.result);
-      }
-    };
-    reader.onerror = () => {
-      setError("Failed to read the image file. Please try again.");
-    };
-    reader.readAsDataURL(file);
+    setUploading(true);
+    try {
+      const publicUrl = await uploadAdminMedia(file, folder);
+      setFileName(file.name);
+      onChange(publicUrl);
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Failed to upload image. Please try again."));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      handleFileProcess(file);
+      void handleFileProcess(file);
     }
-    // Reset file input so user can re-select the same file if desired
     if (e.target) {
       e.target.value = "";
     }
@@ -96,7 +103,7 @@ export default function ImageUploadField({
 
     const file = e.dataTransfer.files?.[0];
     if (file) {
-      handleFileProcess(file);
+      void handleFileProcess(file);
     }
   };
 
@@ -217,13 +224,19 @@ export default function ImageUploadField({
               }`}
             >
               <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center mx-auto text-stone-500 mb-2">
-                <Upload className="w-5 h-5 text-stone-600" />
+                {uploading ? (
+                  <Loader2 className="w-5 h-5 text-stone-600 animate-spin" />
+                ) : (
+                  <Upload className="w-5 h-5 text-stone-600" />
+                )}
               </div>
               <p className="text-xs font-semibold text-stone-800">
-                Click to browse or drag &amp; drop image here
+                {uploading
+                  ? "Uploading image to cloud storage..."
+                  : "Click to browse or drag & drop image here"}
               </p>
               <p className="text-[11px] text-stone-400 mt-1">
-                Supports PNG, JPG, WebP, SVG, GIF or AVIF up to 5MB
+                Supports PNG, JPG, or WebP up to 5MB
               </p>
             </div>
           )}

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const mockApiPort = process.env.E2E_MOCK_API_PORT || "4010";
+const mockApiUrl = `http://127.0.0.1:${mockApiPort}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -21,10 +24,22 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    command: "npx next build --webpack && npx next start -p 3005",
-    url: "http://127.0.0.1:3005",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
+  webServer: [
+    {
+      command: "node e2e/mock-api/start.mjs",
+      url: `${mockApiUrl}/api/v1/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 15000,
+    },
+    {
+      command: "npx next build --webpack && npx next start -p 3005",
+      url: "http://127.0.0.1:3005",
+      reuseExistingServer: !process.env.CI,
+      timeout: 180000,
+      env: {
+        API_INTERNAL_URL: mockApiUrl,
+        NEXT_PUBLIC_API_URL: "",
+      },
+    },
+  ],
 });

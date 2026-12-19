@@ -11,12 +11,10 @@ test.describe("Storefront & Navigation", () => {
     await expect(page.getByText("Solene Blazer").first()).toBeVisible();
   });
 
-  test("admin route loads successfully", async ({ page }) => {
-    await page.goto("/admin");
-    // Unauthenticated user is guarded and redirected to admin login
-    await expect(page).toHaveURL(/\/admin\/login/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/admin/i);
-    await expect(page.getByLabel(/owner email address/i)).toBeVisible();
+  test("storefront /admin returns 404", async ({ page }) => {
+    const response = await page.goto("/admin");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: /this silhouette has moved or ended/i })).toBeVisible();
   });
 
   test("catalog page (/shop) displays products and filters by category", async ({ page }) => {

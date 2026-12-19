@@ -41,13 +41,15 @@ test.describe("Cart & Checkout Funnel", () => {
     await page.locator("input[name='city']").fill("Airport Residential Area");
     await page.locator("input[name='landmark']").fill("Near Marina Mall, GA-183-9201");
 
+    await page.getByText("Cash on Delivery (Greater Accra Only)").click();
+
     // Submit order
     const submitBtn = page.getByRole("button", { name: /confirm & place order/i });
     await expect(submitBtn).toBeEnabled();
     await submitBtn.click();
 
     // Verify redirected to success screen
-    await expect(page).toHaveURL(/\/checkout\/success\?order=/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/checkout\/success\?reference=/, { timeout: 15000 });
     await expect(page.getByRole("heading", { name: /thank you/i })).toBeVisible();
     await expect(page.getByText(/order reference/i).first()).toBeVisible();
   });

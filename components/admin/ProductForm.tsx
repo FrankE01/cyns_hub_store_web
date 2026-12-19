@@ -3,7 +3,7 @@
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import AdminLink from "./AdminLink";
 import {
   Save,
   ArrowLeft,
@@ -14,7 +14,11 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 import { Product, Size, Category } from "../../lib/types";
-import { cmsStore } from "../../lib/store/cmsStore";
+import {
+  adminCreateProduct,
+  adminUpdateProduct,
+  getApiErrorMessage,
+} from "../../lib/api";
 
 interface ProductFormProps {
   initialProduct?: Product;
@@ -30,6 +34,7 @@ export default function ProductForm({
   isEdit = false,
 }: ProductFormProps) {
   const router = useRouter();
+  const productsHref = "/products";
 
   // Basic Information
   const [name, setName] = useState(initialProduct?.name || "");
@@ -70,7 +75,7 @@ export default function ProductForm({
   // Images
   const [images, setImages] = useState<string[]>(
     initialProduct?.images || [
-      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1200",
+      "/brand-fallback.svg",
     ]
   );
   const [newImageUrl, setNewImageUrl] = useState("");
@@ -175,7 +180,7 @@ export default function ProductForm({
       });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
@@ -202,47 +207,66 @@ export default function ProductForm({
 
     setSaving(true);
 
-    const productPayload: Product = {
-      id: initialProduct?.id || `prod-${Date.now()}`,
+    const matchedCategory = categories.find(
+      (c) => c.slug === category || c.id === category
+    );
+
+    const apiPayload = {
       name: name.trim(),
-      slug: slug.trim(),
-      category,
+      slug: slug.trim() || undefined,
+      category_id: matchedCategory?.id ?? null,
       price: numPrice,
-      originalPrice: originalPrice ? parseFloat(originalPrice) : undefined,
-      description: description.trim() || "Handcrafted modern silhouette for Cyn's Hub.",
-      images,
-      availableSizes: selectedSizes,
-      availableColors: colors,
-      isPreOrder,
-      preOrderCutoffDate: isPreOrder ? preOrderCutoffDate : undefined,
-      preOrderDispatchDate: isPreOrder ? preOrderDispatchDate : undefined,
-      rating: initialProduct?.rating || 4.9,
-      reviewCount: initialProduct?.reviewCount || 1,
+      original_price: originalPrice ? parseFloat(originalPrice) : null,
+      description:
+        description.trim() || "Handcrafted modern silhouette for Cyn's Hub.",
+      availability_status: (isPreOrder ? "preorder" : "available") as
+        | "preorder"
+        | "available",
+      is_featured: false,
+      offers: [],
       tags: isPreOrder ? ["Pre-Order", "New Arrival"] : ["New Arrival"],
+      images: images.map((url, idx) => ({
+        url,
+        alt_text: name.trim(),
+        display_order: idx,
+        is_primary: idx === 0,
+      })),
       variants: selectedSizes.flatMap((size) =>
         colors.map((c, i) => ({
-          id: `var-${size}-${i}-${Date.now()}`,
+          sku: `${(slug.trim() || name.trim()).slice(0, 12).toUpperCase().replace(/[^A-Z0-9]/g, "")}-${size}-${i + 1}`,
           size,
           color: c.name,
-          colorHex: c.hex,
-          inStock: !isPreOrder,
-          stockCount: isPreOrder ? 0 : 10,
+          color_hex: c.hex,
+          stock_quantity: isPreOrder ? 0 : 10,
+          is_active: true,
         }))
       ),
       details: {
-        fit,
-        fabric,
-        care,
+        fit: fit || null,
+        fabric: fabric || null,
+        care: care || null,
       },
+      preorder_campaign:
+        isPreOrder && preOrderCutoffDate && preOrderDispatchDate
+          ? {
+              order_deadline: new Date(preOrderCutoffDate).toISOString(),
+              expected_delivery_date: new Date(preOrderDispatchDate).toISOString(),
+              is_active: true,
+            }
+          : null,
     };
 
-    if (isEdit && initialProduct) {
-      cmsStore.updateProduct(initialProduct.id, productPayload);
-    } else {
-      cmsStore.addProduct(productPayload);
+    try {
+      if (isEdit && initialProduct) {
+        await adminUpdateProduct(initialProduct.id, apiPayload);
+      } else {
+        await adminCreateProduct(apiPayload);
+      }
+      router.push(productsHref);
+    } catch (err) {
+      setErrorMessage(getApiErrorMessage(err, "Failed to save product."));
+      setSaving(false);
     }
-
-    router.push("/admin/products");
   };
 
   return (
@@ -250,12 +274,12 @@ export default function ProductForm({
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#EBE5DC]">
         <div className="flex items-center space-x-3">
-          <Link
-            href="/admin/products"
+          <AdminLink
+            href="/products"
             className="p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
-          </Link>
+          </AdminLink>
           <div>
             <span className="text-xs uppercase font-semibold tracking-[0.2em] text-[#475438]">
               {isEdit ? "Edit Silhouette" : "New Collection Style"}
@@ -267,12 +291,12 @@ export default function ProductForm({
         </div>
 
         <div className="flex items-center space-x-3">
-          <Link
-            href="/admin/products"
+          <AdminLink
+            href="/products"
             className="h-10 px-4 rounded-lg border border-stone-300 text-xs font-semibold uppercase tracking-[0.14em] text-stone-700 hover:bg-stone-50 flex items-center"
           >
             Cancel
-          </Link>
+          </AdminLink>
 
           <button
             type="submit"
@@ -746,7 +770,7 @@ export default function ProductForm({
                     setImageError(null);
                     setNewImageUrl(e.target.value);
                   }}
-                  placeholder="https://images.unsplash..."
+                  placeholder="https://res.cloudinary.com/..."
                   className="flex-1 px-3 py-2 border border-stone-300 rounded-lg text-xs text-stone-900 bg-stone-50/50 focus:outline-hidden focus:ring-2 focus:ring-[#475438]"
                 />
                 <button

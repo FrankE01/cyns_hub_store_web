@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -9,17 +9,30 @@ import {
   Check,
   Clock,
 } from "lucide-react";
-import { useCMSStore, cmsStore } from "../../lib/store/useCMSStore";
+import { useStorefrontConfig } from "../../lib/store/storefrontConfig";
+import { fetchProducts, trackEvent } from "../../lib/api";
+import type { Product } from "../../lib/types";
 import { CUSTOMER_SENTIMENTS, FEATURED_REVIEWS } from "../../lib/data/products";
 import ProductCard from "../../components/ProductCard";
 import Logo from "../../components/Logo";
 
 export default function StorefrontHomePage() {
-  const { products, sections } = useCMSStore();
+  const { sections } = useStorefrontConfig();
   const { hero, curatedCollections } = sections;
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
 
   useEffect(() => {
-    cmsStore.recordFunnelEvent("visit");
+    trackEvent("page_view");
+    let active = true;
+    void fetchProducts({ page_size: 20 }).then((res) => {
+      if (!active) return;
+      setProducts(res.items);
+      setLoadingProducts(false);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const newArrivals = products.slice(0, 4);
@@ -36,7 +49,7 @@ export default function StorefrontHomePage() {
         {/* Full-bleed background photography */}
         <div className="absolute inset-0 pointer-events-none">
           <Image
-            src={hero.backgroundImage || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=85&w=1920"}
+            src={hero.backgroundImage || "/brand-fallback.svg"}
             alt="Cyn's Hub Boutique Collection"
             fill
             priority
@@ -76,9 +89,13 @@ export default function StorefrontHomePage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
-          {newArrivals.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {loadingProducts
+            ? Array.from({ length: 4 }).map((_, idx) => (
+                <div key={idx} className="aspect-[3/4] rounded-sm bg-stone-200/70 animate-pulse" />
+              ))
+            : newArrivals.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
         </div>
       </section>
 

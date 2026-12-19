@@ -1,14 +1,17 @@
 import type { NextConfig } from "next";
 
+const extraImageHosts = (process.env.IMAGE_REMOTE_HOSTS ?? "")
+  .split(",")
+  .map((host) => host.trim())
+  .filter(Boolean)
+  .map((hostname) => ({
+    protocol: "https" as const,
+    hostname,
+  }));
+
 const nextConfig: NextConfig = {
-  /* config options here */
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
+    remotePatterns: [...extraImageHosts],
   },
   experimental: {
     agentFeedback: true,
